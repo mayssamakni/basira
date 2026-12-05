@@ -1,0 +1,502 @@
+/*
+  Baṣīra — le seuil.
+
+  Un seul écran, qui ne défile pas : l'œil au milieu, des couleurs qui flottent autour,
+  le logo et la devise dessous, ajustés l'un à l'autre. Page d'affiche, et rien d'autre :
+  elle n'analyse rien, elle pose qui parle.
+
+  Aucune fonte ni feuille distante : ce que l'instrument promet — rien ne part d'ici —
+  doit être vrai de la page qui l'annonce.
+*/
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(/fonts/SourceSerif4-Roman-VF.woff2) format('woff2-variations');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(/fonts/SourceSerif4-Italic-VF.woff2) format('woff2-variations');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Amiri, routée par plage de caractères : elle n'est téléchargée que si de l'arabe
+   paraît. Le manuscrit annonce les deux polices ; le seuil doit les porter aussi. */
+@font-face {
+  font-family: Amiri;
+  src: url(/fonts/Amiri-Regular.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --nuit: #060e1c;
+  --azur: #0a6dd6;
+  --azur-clair: #7fd3e8;
+  --emeraude: #14b897;
+  --blanc: #f7fafd;
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Largeur du bloc de marque : le logo et la devise la partagent exactement. Dimension
+     moyenne — le logo ne doit pas rivaliser avec l'œil, qui est le sujet de la page. */
+  --bloc: clamp(17rem, 36vmin, 25rem);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+}
+
+body.seuil {
+  margin: 0;
+  overflow: hidden;
+  background: var(--nuit);
+  color: var(--blanc);
+  font-family: 'Source Serif 4', Amiri, serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+}
+
+/* — Les ondes ————————————————————————————————————————————————
+   Seize contours emboîtés, repris du fichier Illustrator de l'autrice (page1.ai) et
+   recolorés à la palette du seuil. Ils ne portent aucune information : ils donnent sa
+   profondeur à la page, et c'est tout ce qu'on leur demande.
+
+   Les seize tracés partagent un centre unique, qui est aussi celui de l'œil. Le viewBox
+   est posé de sorte que ce centre tombe exactement en son milieu : `transform-origin:
+   50% 50%` avec `transform-box: view-box` fait donc respirer chaque onde autour du même
+   point, et non autour de sa propre boîte — sans quoi la pile se disloquerait. */
+
+.couleurs {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  background: linear-gradient(170deg, #1F7A8C 0%, #14505c 100%);
+}
+
+/* Les ondes sont centrées sur l'ŒIL, et non sur la page.
+   C'était le défaut de la première version : les seize contours partagent un centre
+   unique, qui tombait au milieu du viewport — donc sur le logo. L'œil, posé plus haut,
+   flottait par-dessus un décor dont il n'était pas l'origine. Désormais `--centre-oeil`
+   est mesuré au chargement et à chaque redimensionnement, et le centre des ondes s'y
+   pose : la pulsation naît bien de l'œil, et l'œil est dans les formes.
+
+   L'élément porte exactement le ratio du viewBox (9400 / 6900 = 1,362), d'où
+   `preserveAspectRatio="xMidYMid meet"` : aucune déformation, et le centre du viewBox est
+   le centre de l'élément. La largeur en `vmax` garantit que la page reste couverte quelle
+   que soit l'orientation. */
+.ondes {
+  position: absolute;
+  left: 50%;
+  top: var(--centre-oeil, 34%);
+  width: 150vmax;
+  height: calc(150vmax / 1.362);
+  transform: translate(-50%, -50%);
+  /* Les ondes se tiennent en retrait : la page appartient à l'œil, pas au décor. */
+  opacity: 1;
+}
+
+/* Un voile sombre au centre, par-dessus les ondes. L'œil, le logo et la devise s'y
+   posent : sans lui, la crête de l'onde passe derrière le mot « بصيرة » et le blanc du
+   logo n'a plus de quoi se détacher. Le voile est radial et très étalé — il assombrit
+   sans qu'on voie où il commence. */
+/* Le voile. Les ondes rayonnent depuis l'œil ; le bloc de marque, lui, se tient plus bas
+   et tomberait au travers d'une crête. Le voile descend donc du centre de l'œil vers le
+   bas de la page : transparent là où l'œil règne, franc là où le logo, la devise et le
+   bouton ont besoin de leur fond. Il assombrit sans qu'on voie où il commence. */
+.voile {
+  /* Plus de voile ni de plaque. L'un salissait la moitié basse en brun, l'autre laissait
+     une tache sur la bande crème — et les références ne portent aucune salissure. C'est
+     le texte qui porte son contraste, comme sur une affiche : halo sombre serré autour
+     du logo, ombre portée sur la devise. L'élément reste dans la page pour ne pas casser
+     la structure, mais il ne peint plus rien. */
+  display: none;
+}
+
+.onde {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation-name: onde-respire;
+  animation-timing-function: cubic-bezier(0.45, 0, 0.55, 1);
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+  will-change: transform;
+}
+
+/* La pulsation naît sous l'œil et gagne le bord : le délai croît vers l'extérieur, et
+   reste négatif pour qu'aucune onde n'attende son tour au chargement. Une onde sur deux
+   dérive à contresens, ce qui empêche la pile de battre d'un seul bloc. */
+@keyframes onde-respire {
+  from {
+    transform: scale(0.975) rotate(calc(var(--sens) * -0.5deg));
+  }
+  to {
+    transform: scale(1.035) rotate(calc(var(--sens) * 0.5deg));
+  }
+}
+
+.onde--0 {
+  animation-duration: 7.50s;
+  animation-delay: -3.90s;
+  --sens: 1;
+}
+.onde--1 {
+  animation-duration: 7.72s;
+  animation-delay: -3.64s;
+  --sens: -1;
+}
+.onde--2 {
+  animation-duration: 7.94s;
+  animation-delay: -3.38s;
+  --sens: 1;
+}
+.onde--3 {
+  animation-duration: 8.16s;
+  animation-delay: -3.12s;
+  --sens: -1;
+}
+.onde--4 {
+  animation-duration: 8.38s;
+  animation-delay: -2.86s;
+  --sens: 1;
+}
+.onde--5 {
+  animation-duration: 8.60s;
+  animation-delay: -2.60s;
+  --sens: -1;
+}
+.onde--6 {
+  animation-duration: 8.82s;
+  animation-delay: -2.34s;
+  --sens: 1;
+}
+.onde--7 {
+  animation-duration: 9.04s;
+  animation-delay: -2.08s;
+  --sens: -1;
+}
+.onde--8 {
+  animation-duration: 9.26s;
+  animation-delay: -1.82s;
+  --sens: 1;
+}
+.onde--9 {
+  animation-duration: 9.48s;
+  animation-delay: -1.56s;
+  --sens: -1;
+}
+.onde--10 {
+  animation-duration: 9.70s;
+  animation-delay: -1.30s;
+  --sens: 1;
+}
+.onde--11 {
+  animation-duration: 9.92s;
+  animation-delay: -1.04s;
+  --sens: -1;
+}
+.onde--12 {
+  animation-duration: 10.14s;
+  animation-delay: -0.78s;
+  --sens: 1;
+}
+.onde--13 {
+  animation-duration: 10.36s;
+  animation-delay: -0.52s;
+  --sens: -1;
+}
+.onde--14 {
+  animation-duration: 10.58s;
+  animation-delay: -0.26s;
+  --sens: 1;
+}
+.onde--15 {
+  animation-duration: 10.80s;
+  animation-delay: 0.00s;
+  --sens: -1;
+}
+
+/* Grain : l'aplat profond prend du corps, sans virer au plastique. */
+.grain {
+  position: absolute;
+  inset: 0;
+  opacity: 0.17;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23b)'/%3E%3C/svg%3E");
+}
+
+
+/* — La scène ————————————————————————————————————————————————— */
+
+.scene {
+  position: relative;
+  z-index: 1;
+  height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: clamp(0.75rem, 3.2vh, 2rem);
+  padding: clamp(1.25rem, 4vh, 3rem) 1.5rem calc(clamp(1.25rem, 4vh, 3rem) + env(safe-area-inset-bottom));
+  text-align: center;
+}
+
+.oeil {
+  width: clamp(18rem, 64vmin, 42rem);
+  will-change: transform;
+  filter: drop-shadow(0 26px 50px rgba(4, 12, 28, 0.65));
+}
+
+/* L'animation est dessinée sur une planche carrée dont l'œil n'occupe qu'une bande
+   centrale. Le cadre ne garde que cette bande, et le centrage se fait en absolu : un
+   élément plus grand que sa zone serait aligné sur son début, et c'est le haut vide de la
+   planche qu'on verrait. */
+.oeil__cadre {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 6.4;
+  overflow: hidden;
+}
+
+.oeil__lottie {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  aspect-ratio: 1;
+  transform: translateY(-50%);
+}
+
+/* Les cils se superposent exactement au cadre : même boîte, même rapport. Ils ne prennent
+   aucun clic et aucun lecteur d'écran ne les annonce. */
+.oeil__cils {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* — Le bloc de marque —————————————————————————————————————————
+   Le logo et la devise partagent une largeur unique. La devise est justifiée des deux
+   bords, dernière ligne comprise : les deux alignements se répondent et forment un bloc,
+   au lieu de deux éléments simplement empilés. */
+
+.marque {
+  width: var(--bloc);
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.6rem, 1.6vh, 1rem);
+}
+
+/* Le `h1` n'est qu'un porteur : il ne doit rien ajouter à la mise en page, sinon la
+   devise perdrait l'alignement qu'elle prend sur la largeur exacte du logo. */
+.marque__titre {
+  margin: 0;
+  width: 100%;
+  font-size: inherit;
+  font-weight: inherit;
+  line-height: 0;
+}
+
+/* Le logo, dans ses propres couleurs.
+   Il était blanchi au filtre (`brightness(0) invert(1)`) : la marque perdait son dégradé
+   bleu et, surtout, l'œil vert qu'elle porte en son milieu — celui-là même que la page
+   anime plus haut. Le fichier servi est une version dont la clarté a été relevée pour le
+   fond nuit (mappage mesuré, saturation des verts plafonnée pour qu'ils ne virent pas au
+   néon) : teintes et modelé d'origine conservés, contrastes mesurés à 5,67:1 pour le bleu
+   et 7,98:1 pour le vert.
+
+   Le relief est bâti en quatre temps, du plus serré au plus large : une arête supérieure
+   éclairée, une lèvre sombre juste dessous, son estompe, puis l'ombre portée qui décolle
+   la marque du fond. Les `drop-shadow` s'enchaînent — chacun s'applique au résultat du
+   précédent —, ce qui épaissit l'arête au lieu de la répéter. */
+.marque__logo {
+  width: 100%;
+  height: auto;
+  /* Le relief, et le détourage qui le rend lisible partout.
+     Les trois premières ombres cernent la lettre de près, dans les quatre directions :
+     elles font un liseré sombre qui détache le logo du crème comme du cramoisi, sans
+     poser de rectangle derrière lui. Les deux dernières donnent la profondeur. */
+  filter:
+    drop-shadow(0 0 2px rgba(18, 2, 8, 0.95))
+    drop-shadow(0 0 5px rgba(18, 2, 8, 0.8))
+    drop-shadow(0 -1px 0 rgba(200, 235, 255, 0.45))
+    drop-shadow(0 3px 0 rgba(10, 2, 6, 0.9))
+    drop-shadow(0 14px 26px rgba(10, 2, 6, 0.75));
+}
+
+/* La devise tient sur une seule ligne et s'étire exactement à la largeur du logo :
+   justifiée des deux bords, dernière ligne comprise. C'est ce qui en fait un bloc avec
+   lui, et non deux éléments posés l'un sous l'autre. Sous 30rem de large, la ligne ne
+   tient plus : elle revient alors au centrage, une justification qui se casse en deux
+   lignes creusant des rivières de blanc. */
+/* Le fichier du logo porte une large marge transparente : son encre n'occupe que 74,6 %
+   de la largeur de l'image (mesuré : contenu de 76 à 488 px sur 553). La devise prend
+   donc cette part-là, et non la boîte entière — sans quoi elle déborderait visiblement
+   des deux côtés du mot. */
+.marque__devise {
+  margin: 0;
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(0.84rem, 1.9vmin, 1.05rem);
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-align: center;
+  text-wrap: balance;
+  /* La devise tombe sur la bande crème : blanche elle disparaissait, sombre elle se
+     perdrait sur le cramoisi d'à côté. Elle prend donc une étiquette pleine, dans le
+     cramoisi de la paupière — un élément assumé de l'affiche, qui se lit sur n'importe
+     quelle bande parce qu'il ne dépend plus d'elles. */
+  /* Un matériau, non une pastille pleine. Apple ne pose pas un aplat opaque sur une
+     image : il pose une couche translucide qui prend la couleur de ce qu'elle recouvre et
+     la floute. Ici l'affiche continue de vivre sous la devise au lieu d'être bouchée, et
+     le texte garde son fond quelle que soit la bande qui passe dessous.
+     Le filet clair sur l'arête haute est la hairline d'Apple : un pixel, pas une bordure. */
+  color: #ffffff;
+  /* 0,52 ne suffisait pas : sur la bande crème le matériau virait au kaki et le texte
+     s'y perdait. Apple densifie le matériau quand le fond est imprévisible — on garde le
+     flou et la saturation, on monte l'opacité. */
+  background: rgba(22, 5, 12, 0.76);
+  /* On DÉSATURE au lieu de saturer : un `saturate(140%)` tirait le chaud de la bande
+     crème à travers le matériau, qui virait au brun. Le matériau doit rester neutre pour
+     que le blanc du texte reste blanc. */
+  -webkit-backdrop-filter: blur(24px) saturate(55%);
+  backdrop-filter: blur(24px) saturate(55%);
+  border-radius: 999px;
+  padding: 0.55em 1.35em;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 1px 2px rgba(10, 2, 6, 0.3),
+    0 12px 28px -16px rgba(10, 2, 6, 0.6);
+  letter-spacing: 0.004em;
+}
+
+/* La justification ne vaut que si la ligne tient d'un seul tenant. Sur un écran trop
+   étroit ou trop bas, le bloc de marque se resserre, la devise passe à deux lignes, et
+   une justification y creuserait des rivières de blanc : elle reste alors centrée. */
+@media (min-width: 48rem) and (min-height: 34rem) {
+  .marque__devise {
+    text-wrap: nowrap;
+  }
+}
+
+/* Les deux mots colorés de la devise reprennent les deux familles du logo, relevées de
+   la même façon : le bleu clair de la marque, et son vert — celui de l'œil qu'elle
+   porte. Ce ne sont plus les teintes de l'ancienne charte. */
+.azur {
+  color: #a8e6f7;
+}
+
+.emeraude {
+  color: #c3e88d;
+}
+
+/* — L'entrée ——————————————————————————————————————————————————
+   C'était une ligne en italique à 0,85 rem, qui clignotait doucement et comptait sur le
+   clic attrapé sur le document. Au doigt, la cible était maigre ; au regard, la promesse
+   était vague. C'est un bouton : il dit ce qu'il fait, il a la taille d'une cible, et le
+   clic n'importe où reste actif par-dessus pour qui l'avait pris en main. */
+
+.entree {
+  position: relative;
+  isolation: isolate;
+  margin-top: clamp(0.75rem, 3vh, 2rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0.85em 1.6em;
+  border-radius: 999px;
+  border: 1px solid rgba(127, 211, 232, 0.35);
+  /* Le bouton est en azur — la couleur de l'identité, jamais celle d'un verdict. */
+  /* Azur plein plutôt qu'un dégradé translucide : net, franc, sans voile. La hairline
+     en haut et l'ombre courte en dessous donnent l'épaisseur — c'est la grammaire des
+     contrôles d'Apple, deux ombres seulement, l'une serrée, l'autre portée. */
+  background: #0a6dd6;
+  color: var(--blanc);
+  font-size: clamp(0.95rem, 1.9vmin, 1.08rem);
+  font-weight: 600;
+  letter-spacing: 0.005em;
+  text-decoration: none;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.26),
+    0 1px 2px rgba(6, 24, 48, 0.4),
+    0 14px 30px -16px rgba(6, 24, 48, 0.7);
+  transition:
+    transform 0.35s var(--courbe),
+    box-shadow 0.35s var(--courbe),
+    border-color 0.35s var(--courbe);
+}
+
+/* Un halo qui respire, posé derrière le bouton : c'est la seule chose de la page qui
+   appelle, et elle le fait sans clignoter. */
+/* Le halo vert pulsant a été retiré. Une couleur qui respire sous un bouton est un
+   gadget : elle attire l'œil en continu sans rien dire de plus, et elle contredit la
+   retenue des références. Le bouton se signale par sa forme, sa couleur et son relief. */
+
+.entree:hover,
+.entree:focus-visible {
+  transform: translateY(-2px);
+  border-color: rgba(127, 211, 232, 0.65);
+  background: #0b78e6;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    0 2px 4px rgba(6, 24, 48, 0.38),
+    0 20px 38px -16px rgba(6, 24, 48, 0.75);
+}
+
+.entree:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.entree__fleche {
+  width: 1.05em;
+  height: 1.05em;
+  transition: transform 0.35s var(--courbe);
+}
+
+.entree:hover .entree__fleche {
+  transform: translateX(3px);
+}
+
+
+:focus-visible {
+  outline: 2px solid var(--azur-clair);
+  outline-offset: 5px;
+  border-radius: 10px;
+}
+
+/* — Sortie ————————————————————————————————————————————————— */
+
+body.part .scene {
+  transition: opacity 0.26s var(--courbe), transform 0.26s var(--courbe);
+  opacity: 0;
+  transform: scale(0.985);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .onde {
+    animation: none;
+  }
+  .entree {
+    transition: none;
+  }
+  body.part .scene {
+    transition: none;
+  }
+}

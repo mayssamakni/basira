@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "basira-refonte",
+      "runtimeExecutable": "/Users/apple/Desktop/basira/.node-runtime/node/bin/npm",
+      "runtimeArgs": ["--prefix", "/Users/apple/Downloads/basiraf", "run", "dev"],
+      "port": 4330
+    }
+  ]
+}

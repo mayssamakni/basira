@@ -1,0 +1,40 @@
+# Configuration de déploiement Netlify.
+#
+# Deux choses vivent sous la même adresse : le site de présentation, construit par Astro
+# à la racine de `dist`, et l'instrument, construit par Vite dans `dist/app`.
+#
+# L'instrument est une page unique dont le routage se fait par chemin
+# (createBrowserRouter) : sans la règle de réécriture ci-dessous, toute adresse profonde
+# ouverte à froid, ou tout simple rafraîchissement sur /app/marque/publie/corpus,
+# renverrait une erreur 404 servie par Netlify avant que l'application n'ait la main.
+# Les pages du site, elles, sont de vrais fichiers : elles n'ont besoin d'aucune règle.
+
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+
+[[redirects]]
+  from = "/app/*"
+  to = "/app/index.html"
+  status = 200
+
+# Les actifs portent une empreinte dans leur nom : ils peuvent être gardés indéfiniment.
+[[headers]]
+  for = "/_astro/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/app/assets/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+# La page, elle, doit être revalidée à chaque visite, sinon un déploiement passe inaperçu.
+[[headers]]
+  for = "/index.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

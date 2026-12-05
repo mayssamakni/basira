@@ -1,0 +1,131 @@
+/* Source Serif 4, auto-hébergée, variable : la romaine de lecture que le manuscrit
+   prescrit. Aucune linéale, aucun appel à un service externe. */
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/SourceSerif4-Roman-VF.woff2) format('woff2-variations'); font-weight: 200 900; font-style: normal; font-display: swap; }
+@font-face { font-family: 'Source Serif 4'; src: url(/fonts/SourceSerif4-Italic-VF.woff2) format('woff2-variations'); font-weight: 200 900; font-style: italic; font-display: swap; }
+
+@font-face { font-family: Amiri; src: url(/fonts/Amiri-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+6??, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
+@font-face { font-family: Amiri; src: url(/fonts/Amiri-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; unicode-range: U+6??, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF; }
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* L'œil en filigrane, sur toutes les pages de l'instrument. Le seuil est la seule à
+     s'en passer : il a l'œil en grand, c'est son sujet.
+
+     Un seul réglage pour tout l'instrument. Il se mesure sur les écrans les plus chargés
+     — le recueil, l'évaluation —, jamais sur une page vide : un filigrane qui passe bien
+     derrière un titre peut rendre un paragraphe illisible. */
+  --oeil-filigrane: 0.3;
+
+  color-scheme: light;
+  --background: 211 44% 98%;
+  --foreground: 214 34% 17%;
+  --card: 0 0% 100%;
+  --card-foreground: 214 34% 17%;
+  --popover: 0 0% 100%;
+  --popover-foreground: 214 34% 17%;
+  --elevated: 0 0% 100%;
+  --primary: 211 91% 44%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 211 88% 95%;
+  --primary-ink: 211 74% 32%;
+  --secondary: 211 44% 96%;
+  --secondary-foreground: 214 34% 17%;
+  --muted: 211 42% 96%;
+  /* Mesuré : à 46 % de clarté ce gris donnait 4,79:1 sur blanc mais seulement **4,42:1**
+     sur la surface grise `#f4f6f9` des cartes — sous le seuil AA de 4,5:1, et c'est la
+     couleur de toutes les mentions secondaires. Porté à 44 % : 5,16:1 sur blanc,
+     4,76:1 sur la surface grise. Ne pas le remonter sans refaire les deux mesures. */
+  --muted-foreground: 212 16% 44%;
+  --accent: 211 60% 95%;
+  --accent-foreground: 211 74% 32%;
+  --veto: 28 68% 38%;
+  --veto-soft: 32 88% 96%;
+  --veto-foreground: 0 0% 100%;
+  --marque: 211 91% 44%;
+  --marque-soft: 211 88% 95%;
+  --marque-ink: 211 74% 32%;
+  --createur: 211 74% 32%;
+  --createur-soft: 211 88% 95%;
+  --createur-ink: 211 80% 24%;
+  --page: 211 40% 97%;
+  --marque-page: 211 40% 97%;
+  --createur-page: 211 40% 97%;
+  --border: 211 32% 91%;
+  --input: 211 30% 88%;
+  --ring: 211 91% 44%;
+  --radius: 0.75rem;
+  --shadow-xs: 0 1px 2px #2b3f640a;
+  --shadow-sm: 0 2px 8px -3px #293e6512;
+  --shadow-md: 0 10px 24px -12px #273e681f;
+  --shadow-lg: 0 20px 48px -22px #2439612b;
+}
+
+@layer base {
+  body { @apply bg-background font-sans text-body text-foreground antialiased; min-height: 100dvh; }
+  h1, h2, h3, h4 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+  em, i { font-style: normal; }
+  :focus-visible { outline: 2px solid hsl(var(--ring)); outline-offset: 2px; }
+}
+
+@layer utilities {
+  .font-display { font-weight: 600; letter-spacing: -0.01em; }
+  .anim-rise, .anim-fade, .anim-pop { animation: none; }
+}
+
+
+@layer utilities {
+  /* Le clignement de l'œil : l'amande se referme sur un trait, puis se rouvre. Écrit en
+     CSS pour que le navigateur le compose seul, sans occuper le fil principal. Les
+     coordonnées de l'origine sont celles du système de l'image (transform-box: view-box),
+     et non celles de la boîte de l'élément. */
+  @keyframes oeil-clignement {
+    0%, 91%, 100% { transform: scaleY(1); }
+    93.5% { transform: scaleY(0.06); }
+    96% { transform: scaleY(1); }
+  }
+  .oeil-clignement {
+    transform-box: view-box;
+    animation: oeil-clignement 6.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+
+  /* Les ondes du halo tournent, chacune à sa vitesse : c'est ce décalage qui fait
+     l'ondulation, sans qu'aucun chemin ne soit recalculé. */
+  @keyframes halo-tour {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* Grain d'impression : une tuile de bruit, répétée et multipliée par-dessus l'aplat.
+     C'est ce qui empêche les grandes surfaces de couleur de paraître plastiques — le
+     geste vient de la sérigraphie, où l'encre ne couvre jamais parfaitement. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    border-radius: inherit;
+    opacity: 0.2;
+    mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23b)'/%3E%3C/svg%3E");
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oeil-clignement,
+  [style*='halo-tour'] {
+    animation: none !important;
+  }
+}
+
+@media print {
+  @page { margin: 18mm 16mm; }
+  body { background: #fff; font-size: 11pt; }
+  [data-shadow] { box-shadow: none !important; }
+  textarea { resize: none; border: none; padding: 0; overflow: visible; }
+}
+
+

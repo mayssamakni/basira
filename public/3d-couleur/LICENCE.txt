@@ -1,0 +1,40 @@
+    MIT License
+
+    Copyright (c) Microsoft Corporation.
+
+    Permission is hereby granted, free of charge, to any person obtaining a copy
+    of this software and associated documentation files (the "Software"), to deal
+    in the Software without restriction, including without limitation the rights
+    to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+    copies of the Software, and to permit persons to whom the Software is
+    furnished to do so, subject to the following conditions:
+
+    The above copyright notice and this permission notice shall be included in all
+    copies or substantial portions of the Software.
+
+    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+    IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+    AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+    LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+    SOFTWARE
+
+---------------------------------------------------------------------------
+Provenance des images de ce dossier
+---------------------------------------------------------------------------
+Microsoft Fluent Emoji, rendus 3D — https://github.com/microsoft/fluentui-emoji
+Licence MIT (ci-dessus) : usage, modification et redistribution permis.
+
+Téléchargées le 5 décembre 2026 pour le seuil de Baṣīra. Renommées en français.
+Aucune image n'est appelée à distance : toutes sont servies depuis ce dépôt.
+
+  fusee.png       ← Rocket                       casse-tete.png  ← Puzzle piece
+  loupe.png       ← Magnifying glass tilted left livre.png       ← Open book
+  boussole.png    ← Compass                      cadre.png       ← Framed picture
+  crayon.png      ← Pencil                       profils.png     ← Busts in silhouette
+  cle.png         ← Key                          memo.png        ← Memo
+  drapeau.png     ← Triangular flag              balance.png     ← Balance scale
+
+Choix délibéré : ni trophée, ni médaille, ni étoile, ni cible. Sur une page qui
+annonce un instrument refusant la note, ces images diraient le contraire du propos.

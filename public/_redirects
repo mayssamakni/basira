@@ -1,0 +1,5 @@
+# L'instrument est une page unique au routage par chemin : toute adresse profonde sous
+# /app doit être servie par /app/index.html, sinon un rafraîchissement sur
+# /app/marque/publie/tableau renverrait une 404 avant que l'application n'ait la main.
+# Les fichiers réellement présents (actifs, images, fontes) sont servis avant les règles.
+/app/*    /app/index.html   200

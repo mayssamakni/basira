@@ -1,0 +1,16 @@
+# Dépendances — réinstallables depuis package-lock.json
+node_modules/
+
+# Sortie de construction — régénérée par `npm run build`
+dist/
+
+# Dossier local Netlify (identifiant de site, état de liaison)
+.netlify
+
+# macOS
+.DS_Store
+**/.DS_Store
+
+# Journaux
+*.log
+npm-debug.log*

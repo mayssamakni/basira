@@ -1,0 +1,640 @@
+/*
+  Baṣīra — le seuil.
+
+  Page d'affiche en ciel : nuages, objets en 3D posés sur des aplats colorés, cartes
+  franches, gros titre. C'est la seule page de l'instrument qui s'autorise ce registre —
+  elle n'analyse rien, elle pose qui parle.
+
+  Aucune fonte ni feuille distante : ce que l'instrument promet — rien ne part d'ici —
+  doit être vrai de la page qui l'annonce. `animate.css` est installé en dépendance et
+  empaqueté par Astro ; il n'est pas appelé sur un CDN.
+
+  Les rendus 3D du dépôt sont en ARGILE BLANCHE : aucun filtre ne leur rendrait une
+  couleur qu'ils n'ont jamais eue. On pose donc un disque teinté derrière, et l'image se
+  fond dessus en luminosité — c'est ce mélange qui leur donne la couleur tout en gardant
+  leurs ombres, donc leur relief.
+*/
+
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(/fonts/SourceSerif4-Roman-VF.woff2) format('woff2-variations');
+  font-weight: 200 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Source Serif 4';
+  src: url(/fonts/SourceSerif4-Italic-VF.woff2) format('woff2-variations');
+  font-weight: 200 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Nunito — la police de l'affiche.
+   Les références emploient une grotesque géométrique arrondie, et l'autrice demande « la
+   police d'Apple ». SF Pro ne peut PAS être embarquée sur un site : sa licence la réserve
+   aux plateformes Apple. Nunito est son équivalent libre le plus proche — mêmes terminaisons
+   arrondies, même chaleur —, sous licence OFL, téléchargée et servie depuis ce dépôt.
+   Elle ne vaut QUE pour le seuil : l'instrument garde Source Serif 4, que le manuscrit
+   impose. */
+@font-face {
+  font-family: Nunito;
+  src: url(/fonts/Nunito-VF.woff2) format('woff2-variations');
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Amiri, routée par plage de caractères : elle n'est téléchargée que si de l'arabe
+   paraît. Le manuscrit annonce les deux polices ; le seuil doit les porter aussi. */
+@font-face {
+  font-family: Amiri;
+  src: url(/fonts/Amiri-Regular.woff2) format('woff2');
+  font-weight: 400;
+  font-display: swap;
+  unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+:root {
+  --encre: #11223d;
+  --encre-douce: #46617f;
+  --azur: #0a6dd6;
+  --vert: #1f8a70;
+  --rose: #c8305a;
+  --blanc: #ffffff;
+
+  /* Le ciel des références : un bleu franc en haut, qui s'éclaircit jusqu'au blanc. */
+  --ciel-haut: #4FB3F0;
+  --ciel-milieu: #8ED2F6;
+  --ciel-bas: #D8EFFC;
+  --page: #ffffff;
+
+  /* Les trois teintes de cartes, reprises des références et ancrées sur la marque :
+     l'azur de Baṣīra, un jaune chaud, un rose. */
+  --carte-1: #2C8FEA;
+  --carte-2: #F7B733;
+  --carte-3: #EE5D8A;
+
+  --police: Nunito, 'Source Serif 4', system-ui, sans-serif;
+  --police-arabe: Amiri, 'Source Serif 4', serif;
+
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --rayon: 28px;
+  --marge: clamp(1.25rem, 5vw, 4rem);
+  --largeur: 72rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body.seuil {
+  margin: 0;
+  background: var(--page);
+  color: var(--encre);
+  font-family: var(--police);
+  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* — Les éléments d'entrée des animations ————————————————————————
+   `data-anim` marque ce qui doit entrer. Tant que l'observateur n'a pas donné le signal,
+   l'élément est transparent — sinon on verrait le contenu sauter au moment où la classe
+   d'animation arrive. `est-visible` le rend définitivement opaque, que l'animation ait
+   été jouée ou non : sous mouvement réduit, c'est la seule chose qui se produit. */
+[data-anim] {
+  opacity: 0;
+}
+[data-anim].est-visible {
+  opacity: 1;
+}
+
+:focus-visible {
+  outline: 3px solid var(--azur);
+  outline-offset: 3px;
+  border-radius: 10px;
+}
+
+/* — Le logo, dans le ciel ————————————————————————————————————
+   Plus d'en-tête : la marque se tient dans le ciel, au-dessus du titre. Le logo porte un
+   œil en son milieu — c'est le seul de la page. */
+
+.ciel__logo {
+  height: clamp(2.2rem, 5vw, 3.2rem);
+  width: auto;
+  margin-bottom: clamp(0.4rem, 1.4vh, 1rem);
+  filter: drop-shadow(0 6px 14px rgba(17, 34, 61, 0.22));
+}
+
+/* — Les boutons ———————————————————————————————————————————— */
+
+.bouton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55em;
+  min-height: 44px;
+  padding: 0.7em 1.4em;
+  border-radius: 999px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    transform 0.25s var(--courbe),
+    box-shadow 0.25s var(--courbe),
+    background-color 0.25s var(--courbe);
+}
+
+.bouton--encre {
+  background: var(--encre);
+  color: var(--blanc);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 1px 2px rgba(17, 34, 61, 0.28),
+    0 12px 26px -14px rgba(17, 34, 61, 0.65);
+}
+
+.bouton--encre:hover,
+.bouton--encre:focus-visible {
+  background: #1b3458;
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2px 4px rgba(17, 34, 61, 0.3),
+    0 18px 34px -16px rgba(17, 34, 61, 0.7);
+}
+
+.bouton:active {
+  transform: translateY(0) scale(0.98);
+}
+
+.bouton--grand {
+  min-height: 54px;
+  padding: 0.85em 1.9em;
+  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
+}
+
+/* — Le ciel ————————————————————————————————————————————————— */
+
+.ciel {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(3rem, 9vh, 6rem) var(--marge) clamp(14rem, 34vh, 22rem);
+  text-align: center;
+  background: linear-gradient(180deg, var(--ciel-haut) 0%, var(--ciel-milieu) 38%, var(--ciel-bas) 76%, var(--page) 100%);
+  overflow: hidden;
+}
+
+.nuages {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Le parallaxe. Chaque couche porte sa profondeur dans `--profondeur` ; le script
+   multiplie le défilement par ce nombre et pose le décalage. Seul `transform` est
+   touché — rien ne provoque de recalcul de mise en page. */
+[data-parallaxe] {
+  will-change: transform;
+}
+
+/* Les nuages sont faits d'ombres portées blanches sur une ellipse : ni image, ni
+   requête, et ils restent nets à toute taille.
+
+   Ils TRAVERSENT le ciel au lieu d'osciller sur place : chacun part hors du cadre à
+   gauche et sort à droite, en boucle, à sa propre vitesse. C'est ce défilement continu
+   qui fait un ciel vivant plutôt qu'un décor qui frissonne. */
+.nuage {
+  position: absolute;
+  display: block;
+  background: #fff;
+  border-radius: 999px;
+  box-shadow:
+    -3.2em 0.9em 0 -0.6em #fff,
+    3.4em 1.1em 0 -0.9em #fff,
+    1.2em -1.1em 0 -0.4em #fff;
+  opacity: 0.92;
+  will-change: transform;
+  animation: traverse linear infinite;
+}
+
+.nuage--1 {
+  width: 11rem;
+  height: 4.2rem;
+  top: 10%;
+  animation-duration: 64s;
+  animation-delay: -8s;
+}
+.nuage--2 {
+  width: 7.5rem;
+  height: 3rem;
+  top: 26%;
+  opacity: 0.82;
+  animation-duration: 48s;
+  animation-delay: -30s;
+}
+.nuage--3 {
+  width: 14rem;
+  height: 5rem;
+  top: 54%;
+  opacity: 0.7;
+  animation-duration: 86s;
+  animation-delay: -55s;
+}
+.nuage--4 {
+  width: 9rem;
+  height: 3.4rem;
+  top: 40%;
+  opacity: 0.78;
+  animation-duration: 72s;
+  animation-delay: -20s;
+}
+
+@keyframes traverse {
+  from {
+    transform: translate3d(-24rem, 0, 0);
+  }
+  to {
+    transform: translate3d(calc(100vw + 18rem), 0, 0);
+  }
+}
+
+.ciel__texte {
+  position: relative;
+  z-index: 2;
+  max-width: 44rem;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: clamp(1rem, 2.6vh, 1.6rem);
+}
+
+.titre-geant {
+  margin: 0;
+  /* Le titre est BLANC sur le ciel, comme sur les références — pas en encre sombre.
+     L'ombre douce le décolle du bleu sans l'alourdir. */
+  font-family: var(--police);
+  font-size: clamp(2.3rem, 1.2rem + 4.8vw, 4.8rem);
+  line-height: 1.08;
+  letter-spacing: -0.028em;
+  font-weight: 800;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(14, 60, 110, 0.28);
+}
+
+/* Le mot « adepte » est souligné d'un trait épais : c'est lui le sujet de la thèse, et il
+   mérite d'être désigné. Le trait est un dégradé, non une bordure — il suit le mot sans
+   couper sa jambe. */
+.souligne {
+  position: relative;
+  white-space: nowrap;
+}
+.souligne::after {
+  content: '';
+  position: absolute;
+  left: -0.06em;
+  right: -0.06em;
+  bottom: 0.03em;
+  height: 0.14em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.chapeau {
+  margin: 0;
+  max-width: 34rem;
+  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.18rem);
+  font-weight: 500;
+  color: rgba(255, 255, 255, 0.94);
+  text-shadow: 0 1px 10px rgba(14, 60, 110, 0.3);
+}
+
+/* — La scène en 3D ————————————————————————————————————————————
+   Les pièces sont posées en absolu dans le bas du ciel. Chacune flotte à sa durée propre :
+   une pile qui respire d'un seul bloc ne vaut rien. */
+
+.scene3d {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1rem, 4vh, 3rem);
+  z-index: 1;
+  width: min(62rem, 94vw);
+  height: clamp(11rem, 26vh, 17rem);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.piece {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  /* Les images téléchargées sont déjà en couleur : plus de disque teinté ni de fusion en
+     luminosité — ces deux-là servaient à colorer l'argile blanche du jeu précédent, et
+     ici ils ne feraient que salir un rendu déjà fini. */
+  animation: flotte 7s ease-in-out infinite alternate;
+}
+
+.piece img {
+  width: 100%;
+  filter: drop-shadow(0 0.5em 0.7em rgba(10, 40, 70, 0.32));
+}
+
+.piece--1 {
+  width: clamp(6rem, 13vw, 9.5rem);
+  aspect-ratio: 1;
+  left: 4%;
+  bottom: 14%;
+  animation-duration: 6.4s;
+}
+.piece--2 {
+  width: clamp(4.6rem, 10vw, 7.2rem);
+  aspect-ratio: 1;
+  left: 24%;
+  bottom: 52%;
+  animation-duration: 8.2s;
+  animation-direction: alternate-reverse;
+}
+.piece--3 {
+  width: clamp(7rem, 15vw, 11rem);
+  aspect-ratio: 1;
+  left: 44%;
+  bottom: 2%;
+  animation-duration: 7.4s;
+}
+.piece--4 {
+  width: clamp(4.8rem, 10.5vw, 7.6rem);
+  aspect-ratio: 1;
+  right: 20%;
+  bottom: 48%;
+  animation-duration: 9s;
+  animation-direction: alternate-reverse;
+}
+.piece--5 {
+  width: clamp(5.6rem, 12vw, 8.6rem);
+  aspect-ratio: 1;
+  right: 2%;
+  bottom: 10%;
+  animation-duration: 6.8s;
+}
+
+@keyframes flotte {
+  from {
+    transform: translate3d(0, 0.55rem, 0) rotate(-3deg);
+  }
+  to {
+    transform: translate3d(0, -0.75rem, 0) rotate(3deg);
+  }
+}
+
+/* — Les blocs ——————————————————————————————————————————————— */
+
+.bloc {
+  padding: clamp(3.5rem, 9vh, 6.5rem) var(--marge);
+}
+
+.bloc--clair {
+  background: #eef6fd;
+}
+
+.bloc__tete {
+  max-width: 40rem;
+  margin: 0 auto clamp(2rem, 5vh, 3.25rem);
+  text-align: center;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.bloc__tete h2,
+.final h2 {
+  margin: 0;
+  font-family: var(--police);
+  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem);
+  line-height: 1.14;
+  letter-spacing: -0.024em;
+  font-weight: 800;
+}
+
+.bloc__tete p,
+.final p {
+  margin: 0;
+  color: var(--encre-douce);
+  font-size: clamp(0.98rem, 0.94rem + 0.25vw, 1.1rem);
+}
+
+/* — Les cartes ————————————————————————————————————————————— */
+
+.cartes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
+  gap: clamp(1rem, 2.2vw, 1.6rem);
+  max-width: var(--largeur);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.carte {
+  position: relative;
+  display: grid;
+  gap: 0.55rem;
+  padding: clamp(1.4rem, 2.6vw, 2rem);
+  border-radius: var(--rayon);
+  color: var(--blanc);
+  background: linear-gradient(165deg, var(--teinte), color-mix(in srgb, var(--teinte) 78%, #07203a));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    0 1.2rem 2.4rem -1.2rem color-mix(in srgb, var(--teinte) 60%, #06203c);
+  transition:
+    transform 0.4s var(--courbe),
+    box-shadow 0.4s var(--courbe);
+}
+
+.carte:hover {
+  transform: translateY(-5px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    0 2rem 3.4rem -1.3rem color-mix(in srgb, var(--teinte) 65%, #06203c);
+}
+
+.carte__visuel {
+  display: grid;
+  place-items: center;
+  width: clamp(5rem, 9vw, 6.6rem);
+  aspect-ratio: 1;
+  margin-bottom: 0.4rem;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: inset 0 -0.4em 1em rgba(6, 24, 48, 0.22);
+}
+
+.carte__visuel img {
+  width: 76%;
+  filter: drop-shadow(0 0.35em 0.5em rgba(6, 24, 48, 0.34));
+}
+
+.carte__surtitre {
+  font-style: italic;
+  font-size: 0.92rem;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.carte h3 {
+  margin: 0;
+  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.4rem);
+  line-height: 1.22;
+  font-weight: 600;
+}
+
+.carte p {
+  margin: 0;
+  font-size: 0.97rem;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+/* — Les rangs de méthode ——————————————————————————————————— */
+
+.rangs {
+  display: grid;
+  gap: clamp(0.9rem, 2vw, 1.4rem);
+  max-width: 56rem;
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.rang {
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.4vw, 1.8rem);
+  padding: clamp(1.1rem, 2.4vw, 1.7rem);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+  box-shadow:
+    inset 0 0 0 1px rgba(17, 34, 61, 0.07),
+    0 1rem 2.2rem -1.4rem rgba(17, 34, 61, 0.45);
+}
+
+.rang__visuel {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: clamp(4.2rem, 8vw, 5.6rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 26%, var(--teinte), color-mix(in srgb, var(--teinte) 74%, #06203c) 74%);
+  box-shadow: inset 0 -0.4em 1em rgba(6, 24, 48, 0.3);
+}
+
+.rang__visuel img {
+  width: 74%;
+  filter: drop-shadow(0 0.3em 0.45em rgba(6, 24, 48, 0.3));
+}
+
+.rang h3 {
+  margin: 0 0 0.3rem;
+  font-size: clamp(1.08rem, 1rem + 0.4vw, 1.3rem);
+  line-height: 1.25;
+  font-weight: 600;
+}
+
+.rang p {
+  margin: 0;
+  color: var(--encre-douce);
+  font-size: 0.97rem;
+}
+
+/* — La clôture ————————————————————————————————————————————— */
+
+.final {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding: clamp(4rem, 11vh, 7rem) var(--marge);
+  text-align: center;
+  background: linear-gradient(180deg, var(--page) 0%, var(--ciel-bas) 34%, #a9dcf9 100%);
+}
+
+.nuages--bas .nuage--1 {
+  top: 22%;
+  left: 8%;
+  opacity: 0.8;
+}
+.nuages--bas .nuage--3 {
+  top: 62%;
+  right: 10%;
+  left: auto;
+  opacity: 0.7;
+}
+
+.final__texte {
+  position: relative;
+  z-index: 2;
+  max-width: 40rem;
+  margin: 0 auto;
+  display: grid;
+  justify-items: center;
+  gap: 1.1rem;
+}
+
+/* — Le pied ———————————————————————————————————————————————— */
+
+.pied {
+  display: grid;
+  justify-items: center;
+  gap: 0.75rem;
+  padding: clamp(2rem, 5vh, 3rem) var(--marge);
+  background: #0d2744;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.pied__logo {
+  height: 1.9rem;
+  width: auto;
+  /* Le logo du pied est blanchi : sur l'encre, ses bleus profonds disparaîtraient. */
+  filter: brightness(0) invert(1);
+  opacity: 0.9;
+}
+
+.pied p {
+  margin: 0;
+  max-width: 34rem;
+}
+
+/* — Mouvement réduit ——————————————————————————————————————————
+   Les entrées sont déjà neutralisées en JavaScript (la classe d'animation n'est jamais
+   posée). Ce qui reste à arrêter, c'est ce qui tourne en continu : les nuages et les
+   pièces qui flottent. */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .nuage,
+  .piece {
+    animation: none;
+  }
+  .bouton,
+  .carte {
+    transition: none;
+  }
+  [data-anim] {
+    opacity: 1;
+  }
+}
