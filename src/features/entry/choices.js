@@ -30,10 +30,22 @@ export const SECTIONS = {
     desc: 'Voir l’effet d’une publication.',
     tone: 'createur',
     anim: 'createur',
-    // Même famille bleue que la marque, mais un demi-ton plus profond : la paire reste
-    // homogène à l'œil, un léger écart distingue les deux onglets sans rompre la palette.
-    teinte: '#1F558E',
-    teintes: ['#163F6E', '#1F558E', '#163F6E'],
+    // La règle : LA MARQUE PREND LE BLEU DU LOGO, LE CRÉATEUR SON VERT. C'est la
+    // structure du logo lui-même, où les deux couleurs coexistent, et c'est déjà ce
+    // que fait le seuil — les deux surfaces disent enfin la même chose des mêmes
+    // acteurs.
+    //
+    // Deux essais écartés en chemin, et la raison vaut d'être notée :
+    //   — #1F558E et #163F6E, les valeurs d'origine, étaient inventés ;
+    //   — #0132B9 et #0549C4, pourtant au nuancier, sont à 224° et 219° de teinte
+    //     quand toute la palette du site tient à 211°. En aplat ils virent à
+    //     l'indigo, et le cahier proscrit nommément les dégradés violets. Mesuré à
+    //     l'écran, pas supposé.
+    //
+    // Le vert ne note rien : il nomme un acteur. Les axes restent monochromes, et
+    // aucun rouge n'existe dans ce dispositif — il n'y a donc pas d'échelle bon/mauvais.
+    teinte: '#2A6401',
+    teintes: ['#084201', '#2A6401', '#084201'],
     benefices: [
       { icone: Stack, texte: 'Vos publications rassemblées en un recueil' },
       { icone: ChatsCircle, texte: 'Une lecture de ce qu’elles font à vos abonnés' },

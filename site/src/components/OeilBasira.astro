@@ -1,0 +1,223 @@
+---
+// L'œil de Baṣīra — gravé au centre de sa couronne.
+//
+// ── LES COULEURS : LE NUANCIER, ET RIEN D'AUTRE ────────────────────────────
+// Six teintes seulement, et le choix est mesuré : les quatre plus foncées du
+// nuancier (#0132B9, #0549C4, #084201, #2A6401) tombent entre 1,49 et 2,43 pour 1
+// sur le fond d'encre — elles disparaîtraient purement et simplement. Restent les
+// bleus 3-4-5 et les verts 3-4-5 du logo.
+// La proportion du logo est tenue à l'arc près : NEUF arcs bleus, TROIS verts, soit
+// les 75 / 25 relevés sur la marque. L'iris suit la même règle — dix-huit quartiers
+// bleus, six verts. Aucune couleur ne qualifie quoi que ce soit.
+//
+// ── LE MOUVEMENT ───────────────────────────────────────────────────────────
+// Chaque anneau tourne à sa vitesse et dans son sens : 150, 190, 130, 220, 170 et
+// 240 secondes le tour, alternativement horaire et antihoraire. Les durées sont
+// toutes différentes, donc les six ne se retrouvent jamais dans la même position —
+// la figure ne boucle pas.
+//
+// C'est sûr, et c'est vérifié : chaque anneau porte deux arcs de 148° placés
+// exactement à 180° l'un de l'autre, donc son centre de masse est au centre à
+// l'écart de zéro. Une rotation ne peut pas faire vaciller la figure. Si l'on
+// changeait l'étendue d'un seul arc sans toucher à l'autre, ce ne serait plus vrai.
+//
+// L'œil, lui, ne tourne pas — un iris qui pivote n'existe pas. Il regarde : le
+// groupe iris+pupille dérive de deux unités sur un cycle long, la pupille se dilate
+// de quatre pour cent, et la paupière cligne. Trois mouvements lents et sans
+// rapport entre eux, donc jamais mécaniques.
+//
+// ── LE RAPPORT ŒIL / COURONNE ──────────────────────────────────────────────
+// L'anneau le plus intérieur a son bord à 151,5 du centre ; l'amande fait 96 de
+// demi-largeur, soit 63 % du disque et 55 unités de champ libre. Elle en faisait
+// 146 — six unités d'écart, l'œil touchait l'anneau. Toute retouche se vérifie sur
+// ces deux nombres.
+//
+// ── GRAVÉ, PAS POSÉ ────────────────────────────────────────────────────────
+// Le blanc est translucide, le ciel passe au travers. Le bord porte l'ombre en haut
+// et la lumière en bas : une lèvre creusée prend le jour par en dessous. La
+// couronne, elle, est en relief.
+const { class: classe = '', titre = 'L’œil de Baṣīra' } = Astro.props
+const id = Math.random().toString(36).slice(2, 8)
+---
+
+<div class={`oeil-bloc ${classe}`} style="--cache: 112px">
+  <span class="oeil-bloc__nom">{titre}</span>
+
+  <svg class="oeil" viewBox="0 0 600 600" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id={`globe-${id}`} cx="44%" cy="36%" r="68%">
+        <stop offset="0%" stop-color="#EAF2FA" stop-opacity="0.93"/>
+        <stop offset="55%" stop-color="#D3E2F0" stop-opacity="0.88"/>
+        <stop offset="100%" stop-color="#7B96B4" stop-opacity="0.78"/>
+      </radialGradient>
+      <linearGradient id={`entaille-${id}`} x1="0" y1="250.0" x2="0" y2="350.0" gradientUnits="userSpaceOnUse">
+        <stop offset="0%" stop-color="#061020" stop-opacity="0.85"/>
+        <stop offset="38%" stop-color="#061020" stop-opacity="0"/>
+        <stop offset="78%" stop-color="#FFFFFF" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.75"/>
+      </linearGradient>
+      <radialGradient id={`creux-${id}`} gradientUnits="userSpaceOnUse" cx="300.0" cy="297.0" r="38.0">
+        <stop offset="0%" stop-color="#000000" stop-opacity="0.6"/>
+        <stop offset="42%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="74%" stop-color="#000000" stop-opacity="0.08"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.7"/>
+      </radialGradient>
+      <radialGradient id={`puits-${id}`}>
+        <stop offset="0%" stop-color="#01060E"/>
+        <stop offset="100%" stop-color="#0A1526"/>
+      </radialGradient>
+      <filter id={`fondu-${id}`} x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="3"/></filter>
+      <filter id={`doux-${id}`} x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.4"/></filter>
+      <filter id={`ombreFlou-${id}`} x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="7"/></filter>
+      <filter id={`relief-${id}`} x="-25%" y="-25%" width="150%" height="150%">
+        <feDropShadow dx="0" dy="6" stdDeviation="7" flood-color="#04101F" flood-opacity="0.55"/>
+      </filter>
+      <clipPath id={`amande-${id}`}><path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0 M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0 Z"/></clipPath>
+    </defs>
+
+    <g class="oeil__couronnes" filter={`url(#relief-${id})`}>
+      <g class="oeil__anneau" style="--duree:150s;--sens:1">
+        <path class="oeil__arc" style="--i:0" d="M 42.4 226.1 A 268 268 0 0 1 557.6 226.1" stroke="#0A6CD5" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:1" d="M 557.6 373.9 A 268 268 0 0 1 42.4 373.9" stroke="#518A00" stroke-width="15" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="oeil__anneau" style="--duree:190s;--sens:-1">
+        <path class="oeil__arc" style="--i:2" d="M 127.7 121.6 A 248 248 0 0 1 540.6 360.0" stroke="#0F87E3" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:3" d="M 472.3 478.4 A 248 248 0 0 1 59.4 240.0" stroke="#0A6CD5" stroke-width="13" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="oeil__anneau" style="--duree:130s;--sens:1">
+        <path class="oeil__arc" style="--i:4" d="M 245.3 80.7 A 226 226 0 0 1 462.6 457.0" stroke="#129DEE" stroke-width="17" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:5" d="M 354.7 519.3 A 226 226 0 0 1 137.4 143.0" stroke="#6AA300" stroke-width="17" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="oeil__anneau" style="--duree:220s;--sens:-1">
+        <path class="oeil__arc" style="--i:6" d="M 356.2 103.9 A 204 204 0 0 1 356.2 496.1" stroke="#0A6CD5" stroke-width="15" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:7" d="M 243.8 496.1 A 204 204 0 0 1 243.8 103.9" stroke="#0F87E3" stroke-width="15" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="oeil__anneau" style="--duree:170s;--sens:1">
+        <path class="oeil__arc" style="--i:8" d="M 430.9 173.6 A 182 182 0 0 1 256.0 476.6" stroke="#129DEE" stroke-width="19" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:9" d="M 169.1 426.4 A 182 182 0 0 1 344.0 123.4" stroke="#75AD00" stroke-width="19" stroke-linecap="round" fill="none"/>
+      </g>
+      <g class="oeil__anneau" style="--duree:240s;--sens:-1">
+        <path class="oeil__arc" style="--i:10" d="M 455.2 261.3 A 160 160 0 0 1 188.9 415.1" stroke="#0F87E3" stroke-width="17" stroke-linecap="round" fill="none"/>
+        <path class="oeil__arc" style="--i:11" d="M 144.8 338.7 A 160 160 0 0 1 411.1 184.9" stroke="#0A6CD5" stroke-width="17" stroke-linecap="round" fill="none"/>
+      </g>
+    </g>
+
+    <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0 M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0 Z" fill="#04101F" opacity="0.55" transform="translate(0 3)" filter={`url(#ombreFlou-${id})`}/>
+    <path class="oeil__amande" d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0 M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0 Z" fill={`url(#globe-${id})`}/>
+
+    <g clip-path={`url(#amande-${id})`}>
+      <g class="oeil__regard">
+        <g class="oeil__iris">
+          <circle cx="300.0" cy="297.0" r="38.0" fill="#0B1A2E"/>
+          <g filter={`url(#fondu-${id})`}>
+          <path d="M 300.0 282.5 L 300.0 259.0 A 38.0 38.0 0 0 1 309.8 260.3 L 303.8 283.0 A 14.5 14.5 0 0 0 300.0 282.5 Z" fill="#0A6CD5"/>
+          <path d="M 303.8 283.0 L 309.8 260.3 A 38.0 38.0 0 0 1 319.0 264.1 L 307.2 284.4 A 14.5 14.5 0 0 0 303.8 283.0 Z" fill="#6AA300"/>
+          <path d="M 307.2 284.4 L 319.0 264.1 A 38.0 38.0 0 0 1 326.9 270.1 L 310.3 286.7 A 14.5 14.5 0 0 0 307.2 284.4 Z" fill="#129DEE"/>
+          <path d="M 310.3 286.7 L 326.9 270.1 A 38.0 38.0 0 0 1 332.9 278.0 L 312.6 289.8 A 14.5 14.5 0 0 0 310.3 286.7 Z" fill="#0F87E3"/>
+          <path d="M 312.6 289.8 L 332.9 278.0 A 38.0 38.0 0 0 1 336.7 287.2 L 314.0 293.2 A 14.5 14.5 0 0 0 312.6 289.8 Z" fill="#518A00"/>
+          <path d="M 314.0 293.2 L 336.7 287.2 A 38.0 38.0 0 0 1 338.0 297.0 L 314.5 297.0 A 14.5 14.5 0 0 0 314.0 293.2 Z" fill="#0A6CD5"/>
+          <path d="M 314.5 297.0 L 338.0 297.0 A 38.0 38.0 0 0 1 336.7 306.8 L 314.0 300.8 A 14.5 14.5 0 0 0 314.5 297.0 Z" fill="#129DEE"/>
+          <path d="M 314.0 300.8 L 336.7 306.8 A 38.0 38.0 0 0 1 332.9 316.0 L 312.6 304.2 A 14.5 14.5 0 0 0 314.0 300.8 Z" fill="#0F87E3"/>
+          <path d="M 312.6 304.2 L 332.9 316.0 A 38.0 38.0 0 0 1 326.9 323.9 L 310.3 307.3 A 14.5 14.5 0 0 0 312.6 304.2 Z" fill="#6AA300"/>
+          <path d="M 310.3 307.3 L 326.9 323.9 A 38.0 38.0 0 0 1 319.0 329.9 L 307.2 309.6 A 14.5 14.5 0 0 0 310.3 307.3 Z" fill="#0A6CD5"/>
+          <path d="M 307.2 309.6 L 319.0 329.9 A 38.0 38.0 0 0 1 309.8 333.7 L 303.8 311.0 A 14.5 14.5 0 0 0 307.2 309.6 Z" fill="#0F87E3"/>
+          <path d="M 303.8 311.0 L 309.8 333.7 A 38.0 38.0 0 0 1 300.0 335.0 L 300.0 311.5 A 14.5 14.5 0 0 0 303.8 311.0 Z" fill="#129DEE"/>
+          <path d="M 300.0 311.5 L 300.0 335.0 A 38.0 38.0 0 0 1 290.2 333.7 L 296.2 311.0 A 14.5 14.5 0 0 0 300.0 311.5 Z" fill="#0F87E3"/>
+          <path d="M 296.2 311.0 L 290.2 333.7 A 38.0 38.0 0 0 1 281.0 329.9 L 292.8 309.6 A 14.5 14.5 0 0 0 296.2 311.0 Z" fill="#0A6CD5"/>
+          <path d="M 292.8 309.6 L 281.0 329.9 A 38.0 38.0 0 0 1 273.1 323.9 L 289.7 307.3 A 14.5 14.5 0 0 0 292.8 309.6 Z" fill="#75AD00"/>
+          <path d="M 289.7 307.3 L 273.1 323.9 A 38.0 38.0 0 0 1 267.1 316.0 L 287.4 304.2 A 14.5 14.5 0 0 0 289.7 307.3 Z" fill="#129DEE"/>
+          <path d="M 287.4 304.2 L 267.1 316.0 A 38.0 38.0 0 0 1 263.3 306.8 L 286.0 300.8 A 14.5 14.5 0 0 0 287.4 304.2 Z" fill="#0F87E3"/>
+          <path d="M 286.0 300.8 L 263.3 306.8 A 38.0 38.0 0 0 1 262.0 297.0 L 285.5 297.0 A 14.5 14.5 0 0 0 286.0 300.8 Z" fill="#0A6CD5"/>
+          <path d="M 285.5 297.0 L 262.0 297.0 A 38.0 38.0 0 0 1 263.3 287.2 L 286.0 293.2 A 14.5 14.5 0 0 0 285.5 297.0 Z" fill="#518A00"/>
+          <path d="M 286.0 293.2 L 263.3 287.2 A 38.0 38.0 0 0 1 267.1 278.0 L 287.4 289.8 A 14.5 14.5 0 0 0 286.0 293.2 Z" fill="#0F87E3"/>
+          <path d="M 287.4 289.8 L 267.1 278.0 A 38.0 38.0 0 0 1 273.1 270.1 L 289.7 286.7 A 14.5 14.5 0 0 0 287.4 289.8 Z" fill="#129DEE"/>
+          <path d="M 289.7 286.7 L 273.1 270.1 A 38.0 38.0 0 0 1 281.0 264.1 L 292.8 284.4 A 14.5 14.5 0 0 0 289.7 286.7 Z" fill="#0A6CD5"/>
+          <path d="M 292.8 284.4 L 281.0 264.1 A 38.0 38.0 0 0 1 290.2 260.3 L 296.2 283.0 A 14.5 14.5 0 0 0 292.8 284.4 Z" fill="#6AA300"/>
+          <path d="M 296.2 283.0 L 290.2 260.3 A 38.0 38.0 0 0 1 300.0 259.0 L 300.0 282.5 A 14.5 14.5 0 0 0 296.2 283.0 Z" fill="#0F87E3"/>
+          </g>
+        <line x1="300.0" y1="281.0" x2="300.0" y2="264.3" stroke="#518A00" stroke-width="1.6" stroke-linecap="round" opacity="0.53"/>
+        <line x1="301.5" y1="281.5" x2="303.5" y2="261.7" stroke="#0F87E3" stroke-width="1.3" stroke-linecap="round" opacity="0.55"/>
+        <line x1="302.9" y1="282.2" x2="306.9" y2="262.3" stroke="#129DEE" stroke-width="1.1" stroke-linecap="round" opacity="0.68"/>
+        <line x1="304.3" y1="282.8" x2="310.8" y2="261.4" stroke="#0A6CD5" stroke-width="1.5" stroke-linecap="round" opacity="0.67"/>
+        <line x1="305.9" y1="282.7" x2="312.9" y2="265.8" stroke="#6AA300" stroke-width="1.2" stroke-linecap="round" opacity="0.52"/>
+        <line x1="307.5" y1="283.0" x2="316.3" y2="266.5" stroke="#129DEE" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+        <line x1="308.9" y1="283.6" x2="319.9" y2="267.3" stroke="#0A6CD5" stroke-width="1.5" stroke-linecap="round" opacity="0.65"/>
+        <line x1="309.9" y1="285.0" x2="321.7" y2="270.6" stroke="#0F87E3" stroke-width="1.2" stroke-linecap="round" opacity="0.53"/>
+        <line x1="310.9" y1="286.1" x2="324.0" y2="273.0" stroke="#75AD00" stroke-width="1.4" stroke-linecap="round" opacity="0.68"/>
+        <line x1="312.1" y1="287.1" x2="328.4" y2="273.7" stroke="#0A6CD5" stroke-width="1.0" stroke-linecap="round" opacity="0.63"/>
+        <line x1="313.2" y1="288.2" x2="330.5" y2="276.6" stroke="#0F87E3" stroke-width="1.0" stroke-linecap="round" opacity="0.54"/>
+        <line x1="313.1" y1="290.0" x2="332.0" y2="279.9" stroke="#129DEE" stroke-width="1.4" stroke-linecap="round" opacity="0.83"/>
+        <line x1="314.1" y1="291.2" x2="333.0" y2="283.3" stroke="#518A00" stroke-width="1.1" stroke-linecap="round" opacity="0.62"/>
+        <line x1="315.1" y1="292.4" x2="333.3" y2="286.9" stroke="#0F87E3" stroke-width="1.1" stroke-linecap="round" opacity="0.54"/>
+        <line x1="315.5" y1="293.9" x2="333.3" y2="290.4" stroke="#129DEE" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+        <line x1="315.4" y1="295.5" x2="332.7" y2="293.8" stroke="#0A6CD5" stroke-width="1.4" stroke-linecap="round" opacity="0.88"/>
+        <line x1="315.0" y1="297.0" x2="332.5" y2="297.0" stroke="#6AA300" stroke-width="0.9" stroke-linecap="round" opacity="0.67"/>
+        <line x1="314.8" y1="298.5" x2="333.2" y2="300.3" stroke="#129DEE" stroke-width="1.4" stroke-linecap="round" opacity="0.89"/>
+        <line x1="315.5" y1="300.1" x2="332.0" y2="303.4" stroke="#0A6CD5" stroke-width="1.3" stroke-linecap="round" opacity="0.9"/>
+        <line x1="315.1" y1="301.6" x2="334.3" y2="307.4" stroke="#0F87E3" stroke-width="1.7" stroke-linecap="round" opacity="0.65"/>
+        <line x1="313.9" y1="302.8" x2="334.5" y2="311.3" stroke="#75AD00" stroke-width="1.3" stroke-linecap="round" opacity="0.58"/>
+        <line x1="314.1" y1="304.5" x2="328.8" y2="312.4" stroke="#0A6CD5" stroke-width="1.1" stroke-linecap="round" opacity="0.54"/>
+        <line x1="312.9" y1="305.6" x2="330.6" y2="317.4" stroke="#0F87E3" stroke-width="1.3" stroke-linecap="round" opacity="0.83"/>
+        <line x1="311.7" y1="306.6" x2="327.4" y2="319.5" stroke="#129DEE" stroke-width="1.6" stroke-linecap="round" opacity="0.68"/>
+        <line x1="310.8" y1="307.8" x2="323.3" y2="320.3" stroke="#518A00" stroke-width="1.6" stroke-linecap="round" opacity="0.86"/>
+        <line x1="310.0" y1="309.1" x2="322.5" y2="324.5" stroke="#0F87E3" stroke-width="1.5" stroke-linecap="round" opacity="0.83"/>
+        <line x1="308.7" y1="310.0" x2="320.2" y2="327.3" stroke="#129DEE" stroke-width="1.1" stroke-linecap="round" opacity="0.66"/>
+        <line x1="307.4" y1="310.9" x2="316.4" y2="327.6" stroke="#0A6CD5" stroke-width="1.3" stroke-linecap="round" opacity="0.83"/>
+        <line x1="305.7" y1="310.8" x2="313.1" y2="328.7" stroke="#6AA300" stroke-width="1.2" stroke-linecap="round" opacity="0.72"/>
+        <line x1="304.6" y1="312.2" x2="310.6" y2="331.8" stroke="#129DEE" stroke-width="1.7" stroke-linecap="round" opacity="0.53"/>
+        <line x1="303.0" y1="312.2" x2="306.8" y2="331.2" stroke="#0A6CD5" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>
+        <line x1="301.5" y1="312.3" x2="303.5" y2="332.1" stroke="#0F87E3" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+        <line x1="300.0" y1="312.3" x2="300.0" y2="330.5" stroke="#75AD00" stroke-width="1.0" stroke-linecap="round" opacity="0.85"/>
+        <line x1="298.5" y1="312.0" x2="296.7" y2="330.9" stroke="#0A6CD5" stroke-width="1.0" stroke-linecap="round" opacity="0.68"/>
+        <line x1="297.0" y1="312.1" x2="292.7" y2="333.6" stroke="#0F87E3" stroke-width="1.5" stroke-linecap="round" opacity="0.69"/>
+        <line x1="295.4" y1="312.0" x2="289.9" y2="330.3" stroke="#129DEE" stroke-width="1.3" stroke-linecap="round" opacity="0.71"/>
+        <line x1="294.2" y1="311.0" x2="287.4" y2="327.4" stroke="#518A00" stroke-width="1.0" stroke-linecap="round" opacity="0.85"/>
+        <line x1="292.5" y1="311.0" x2="283.5" y2="327.9" stroke="#0F87E3" stroke-width="1.5" stroke-linecap="round" opacity="0.77"/>
+        <line x1="291.3" y1="310.0" x2="279.9" y2="327.1" stroke="#129DEE" stroke-width="1.2" stroke-linecap="round" opacity="0.64"/>
+        <line x1="290.4" y1="308.7" x2="279.3" y2="322.2" stroke="#0A6CD5" stroke-width="1.2" stroke-linecap="round" opacity="0.66"/>
+        <line x1="289.1" y1="307.9" x2="276.4" y2="320.6" stroke="#6AA300" stroke-width="1.3" stroke-linecap="round" opacity="0.72"/>
+        <line x1="288.3" y1="306.6" x2="272.0" y2="320.0" stroke="#129DEE" stroke-width="1.0" stroke-linecap="round" opacity="0.59"/>
+        <line x1="287.4" y1="305.4" x2="272.4" y2="315.4" stroke="#0A6CD5" stroke-width="1.3" stroke-linecap="round" opacity="0.54"/>
+        <line x1="286.4" y1="304.3" x2="267.3" y2="314.5" stroke="#0F87E3" stroke-width="1.4" stroke-linecap="round" opacity="0.68"/>
+        <line x1="285.3" y1="303.1" x2="266.4" y2="310.9" stroke="#75AD00" stroke-width="1.6" stroke-linecap="round" opacity="0.6"/>
+        <line x1="284.6" y1="301.7" x2="267.1" y2="307.0" stroke="#0A6CD5" stroke-width="0.9" stroke-linecap="round" opacity="0.82"/>
+        <line x1="285.1" y1="300.0" x2="264.9" y2="304.0" stroke="#0F87E3" stroke-width="1.0" stroke-linecap="round" opacity="0.83"/>
+        <line x1="285.2" y1="298.5" x2="266.4" y2="300.3" stroke="#129DEE" stroke-width="1.2" stroke-linecap="round" opacity="0.77"/>
+        <line x1="284.8" y1="297.0" x2="262.7" y2="297.0" stroke="#518A00" stroke-width="1.6" stroke-linecap="round" opacity="0.76"/>
+        <line x1="285.1" y1="295.5" x2="267.6" y2="293.8" stroke="#0F87E3" stroke-width="1.6" stroke-linecap="round" opacity="0.57"/>
+        <line x1="285.5" y1="294.1" x2="266.2" y2="290.3" stroke="#129DEE" stroke-width="1.0" stroke-linecap="round" opacity="0.79"/>
+        <line x1="285.3" y1="292.5" x2="267.5" y2="287.1" stroke="#0A6CD5" stroke-width="1.4" stroke-linecap="round" opacity="0.81"/>
+        <line x1="285.3" y1="290.9" x2="268.1" y2="283.8" stroke="#6AA300" stroke-width="1.4" stroke-linecap="round" opacity="0.63"/>
+        <line x1="286.8" y1="289.9" x2="267.2" y2="279.5" stroke="#129DEE" stroke-width="1.6" stroke-linecap="round" opacity="0.58"/>
+        <line x1="287.2" y1="288.5" x2="270.0" y2="277.0" stroke="#0A6CD5" stroke-width="1.4" stroke-linecap="round" opacity="0.71"/>
+        <line x1="287.7" y1="286.9" x2="272.6" y2="274.5" stroke="#0F87E3" stroke-width="1.2" stroke-linecap="round" opacity="0.76"/>
+        <line x1="288.9" y1="285.9" x2="276.8" y2="273.8" stroke="#75AD00" stroke-width="1.1" stroke-linecap="round" opacity="0.85"/>
+        <line x1="289.8" y1="284.6" x2="279.4" y2="271.9" stroke="#0A6CD5" stroke-width="1.0" stroke-linecap="round" opacity="0.65"/>
+        <line x1="291.2" y1="283.9" x2="281.5" y2="269.3" stroke="#0F87E3" stroke-width="0.9" stroke-linecap="round" opacity="0.66"/>
+        <line x1="292.6" y1="283.1" x2="284.1" y2="267.3" stroke="#129DEE" stroke-width="1.3" stroke-linecap="round" opacity="0.58"/>
+        <line x1="294.1" y1="282.8" x2="285.7" y2="262.5" stroke="#518A00" stroke-width="1.2" stroke-linecap="round" opacity="0.67"/>
+        <line x1="295.4" y1="281.8" x2="290.0" y2="263.9" stroke="#0F87E3" stroke-width="1.2" stroke-linecap="round" opacity="0.6"/>
+        <line x1="297.0" y1="282.1" x2="293.3" y2="263.5" stroke="#129DEE" stroke-width="1.3" stroke-linecap="round" opacity="0.57"/>
+        <line x1="298.4" y1="281.2" x2="296.6" y2="262.5" stroke="#0A6CD5" stroke-width="1.7" stroke-linecap="round" opacity="0.71"/>
+          <circle cx="300.0" cy="297.0" r="38.0" fill={`url(#creux-${id})`}/>
+          <circle cx="300.0" cy="297.0" r="38.0" fill="none" stroke="#071020" stroke-width="2.4" opacity="0.9"/>
+          <circle class="oeil__pupille" cx="300.0" cy="297.0" r="14.5" fill={`url(#puits-${id})`}/>
+        </g>
+      </g>
+
+      <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0" fill="none" stroke="#0A1626" stroke-width="34" opacity="0.4" filter={`url(#ombreFlou-${id})`}/>
+      <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0" fill="none" stroke="#0A1626" stroke-width="14" opacity="0.42" filter={`url(#ombreFlou-${id})`}/>
+      <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0 M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0 Z" fill={`url(#entaille-${id})`}/>
+
+      <ellipse class="oeil__eclat" cx="289.0" cy="285.0" rx="10" ry="7" fill="#FFFFFF" opacity="0.38" filter={`url(#doux-${id})`}/>
+      <circle class="oeil__eclat" cx="288.0" cy="284.0" r="4.2" fill="#FFFFFF" opacity="0.94"/>
+
+      <path class="oeil__paupiere" d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0 M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0 Z" fill="#0B1A2E"/>
+    </g>
+
+    <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0" fill="none" stroke="#050E1C" stroke-width="4.6" stroke-linecap="round" opacity="0.95"/>
+    <path d="M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0" fill="none" stroke="#050E1C" stroke-width="2.6" stroke-linecap="round" opacity="0.8"/>
+    <path d="M 396.0 300.0 A 117.2 117.2 0 0 1 204.0 300.0" fill="none" stroke="#CFE2F5" stroke-width="1.4" stroke-linecap="round" opacity="0.55" transform="translate(0 -1.8)"/>
+    <path d="M 204.0 300.0 A 117.2 117.2 0 0 1 396.0 300.0" fill="none" stroke="#9FC2E4" stroke-width="1.1" stroke-linecap="round" opacity="0.35" transform="translate(0 -2.6)"/>
+  </svg>
+</div>

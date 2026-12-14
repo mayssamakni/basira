@@ -2,6 +2,7 @@ import { motion } from 'motion/react'
 import { useRef } from 'react'
 import { Link, Navigate, NavLink, Outlet, useLocation, useOutletContext, useParams } from 'react-router'
 import { ArrowLeft, X } from '../../components/icons.jsx'
+import { OeilFiligrane } from '../../components/brand/OeilFiligrane.jsx'
 import { RetourHaut } from '../../components/RetourHaut.jsx'
 import { cn, useEvaluations, usePartenariats, usePortraits } from '../../legacy/app.js'
 import { MODES, SECTIONS } from '../entry/choices.js'
@@ -174,6 +175,12 @@ export function WorkspaceLayout() {
             tabIndex={-1}
             className="relative isolate min-h-0 min-w-0 flex-1 overflow-x-hidden rounded-[28px] bg-white outline-none lg:overflow-y-auto print:rounded-none"
           >
+            {/* L'œil veille sur le dossier. Posé AVANT le contenu et sans z-index, il
+                reste dessous : `isolate` sur le <main> borne l'empilement, et le
+                contenu porte `z-10`. Il n'affleure donc que dans les marges, jamais
+                derrière un paragraphe. */}
+            <OeilFiligrane position="bas-droite" />
+
             <motion.div
               key={pathname}
               initial={{ opacity: 0, y: 10 }}

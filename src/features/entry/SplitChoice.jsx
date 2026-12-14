@@ -70,7 +70,7 @@ function Panneau({ option: o, index, total, ouvert, replie, onSurvol }) {
               'shadow-[inset_0_-10px_22px_rgba(8,24,48,0.35),inset_0_8px_18px_rgba(255,255,255,0.25),0_16px_30px_-14px_rgba(21,40,74,0.5)]',
               compact ? 'size-28 xl:size-32' : 'size-36 sm:size-40 xl:size-44',
             )}
-            style={{ background: `radial-gradient(circle at 32% 26%, ${o.teinte}, ${o.teinte}cc 55%, #0b1b33 140%)` }}
+            style={{ background: `radial-gradient(circle at 32% 26%, ${o.teinte}, ${o.teinte}cc 55%, #1d293a 140%)` }}
           />
           <motion.img
             src={`/3d/${o.image}.webp`}

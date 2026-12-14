@@ -1,25 +1,45 @@
 ---
-import 'animate.css'
 import '../styles/site.css'
+import OeilBasira from '../components/OeilBasira.astro'
 
 // Le seuil — une page d'affiche, en ciel.
 //
-// Registre : celui des références fournies par l'autrice — fond de ciel, nuages, objets
-// en 3D posés sur des aplats colorés, cartes franches, gros titre. C'est la seule page de
-// l'instrument qui s'autorise cela : elle n'analyse rien.
+// Registre : celui des références fournies par l'autrice — l'œil, en vecteur plat,
+// polychrome et saturé. C'est la seule page de l'instrument qui s'autorise cela : elle
+// n'analyse rien, donc elle peut montrer.
+//
+// Le fond est d'encre, et ce n'est pas une humeur. Le monde que l'adepte traverse arrive
+// saturé, de partout, discontinu — c'est ce que disent les arcs. L'instrument, lui, est
+// blanc et sobre. Le passage de l'un à l'autre, au clic, EST l'argument : la profusion
+// dehors, le retrait dedans. Une couleur sur ce seuil ne qualifie rien ; à l'intérieur,
+// aucune couleur n'aura le droit de qualifier une position.
 //
 // Ce que cette page s'interdit, et qui n'est pas négociable :
-//   — aucun œil autonome. Le logo en porte un — l'amande verte au milieu du mot — et
-//     c'est le seul de la page. Règle valable sur tout le projet : un œil par page.
+//   — UN SEUL œil par page. Règle de l'autrice, tenue : l'œil du héros est le seul de
+//     cette page. Le pied reprend le logotype, pas une seconde pupille.
 //   — aucun chiffre inventé. Pas de « 12 000 analystes », pas de note moyenne : un
 //     instrument qui refuse la mesure ne s'annonce pas par une statistique fabriquée.
 //   — aucun témoignage : on n'en a pas, et on n'en fabrique pas.
 //   — aucun vocabulaire de score, de note, de classement.
-//   — aucune illustration qui évoque un palmarès : ni trophée, ni étoile. Les rendus 3D
-//     retenus disent le travail, jamais la récompense.
+//   — aucune illustration qui évoque un palmarès : ni trophée, ni étoile.
+//   — aucun objet 3D générique. Un carnet, une loupe et un casse-tête ne distinguaient
+//     pas « contenu publié » de « contenu à concevoir » : ils décoraient. Retirés.
+
+// Trois marques distinctes. L'arc unique ne distinguait rien : les trois cartes
+// portaient le meme signe tourne. Ici chaque marque dit son mode. Meme epaisseur,
+// aucun remplissage : la regle du manuscrit vaut aussi sur le seuil.
+const MARQUES = {
+  // Ce qui circule deja : un cadre ferme, et le point qui dit qu'il est habite.
+  publie: '<rect x="6" y="9" width="36" height="30" rx="4"/><circle cx="24" cy="24" r="4.5"/>',
+  // Ce qui n'existe pas encore : le meme cadre, en pointille, et le trait qu'on y porte.
+  concevoir: '<rect x="6" y="9" width="36" height="30" rx="4" stroke-dasharray="5 4"/><path d="M17 29l8-9 6 6"/>',
+  // L'oeuvre entiere : des cadres empiles, jamais totalises.
+  portrait: '<rect x="12" y="6" width="30" height="22" rx="3.5"/><path d="M36 33H10a4 4 0 0 1-4-4V13"/><path d="M30 40H8"/>',
+}
 
 const MODES = [
   {
+    marque: 'publie',
     image: 'cadre',
     teinte: '#0A6DD6',
     surtitre: 'Un diagnostic',
@@ -27,15 +47,18 @@ const MODES = [
     texte: 'Lire un visuel tel qu’il circule, et dire ce qu’il fait à la communauté qu’il adresse.',
   },
   {
+    marque: 'concevoir',
     image: 'crayon',
-    teinte: '#1F8A70',
+    teinte: '#518A00',
+    teinteTexte: '#2A6401',
     surtitre: 'Une anticipation',
     titre: 'Un contenu encore à concevoir',
     texte: 'Examiner une idée avant le tournage, et ajuster le brief pendant qu’il est temps.',
   },
   {
+    marque: 'portrait',
     image: 'profils',
-    teinte: '#C8305A',
+    teinte: '#15508E',
     surtitre: 'Un portrait',
     titre: 'Le profil entier d’un créateur',
     texte: 'Réunir toutes les lectures d’un créateur — un portrait écrit, jamais une moyenne.',
@@ -52,17 +75,77 @@ const METHODE = [
   },
   {
     image: 'memo',
-    teinte: '#1F8A70',
+    teinte: '#518A00',
+    teinteTexte: '#2A6401',
     titre: 'Chaque décision est motivée',
     texte:
       'Pas de progression sans décision et sans justification écrite. Aucune position n’est pré-remplie, aucune n’est suggérée.',
   },
   {
     image: 'drapeau',
-    teinte: '#C8305A',
+    teinte: '#15508E',
     titre: 'La clôture est franche',
     texte:
       'La lecture finie, l’instrument se retire. Aucune relance, aucune récompense, aucun contenu suggéré.',
+  },
+]
+
+// Les deux entrées exigées par le cahier, et qui manquaient : la page n'offrait qu'une
+// seule destination — `/app/` — derrière deux boutons identiques. Les formulations ne
+// sont pas réinventées : ce sont celles de la constante CHOIX de l'instrument, pour que
+// le seuil et l'instrument disent la même chose des mêmes acteurs.
+const REGARDS = [
+  {
+    id: 'marque',
+    nom: 'Marque',
+    desc: 'Mesurer le risque d’un partenariat.',
+    detail: 'Vous engagez une collaboration et vous voulez savoir ce qu’elle coûte au lien que le créateur a noué.',
+    teinte: '#0A6DD6',
+    basse: '#129DEE',
+  },
+  {
+    id: 'createur',
+    nom: 'Créateur',
+    desc: 'Voir ce qu’une publication fait au lien.',
+    detail: 'Vous produisez le contenu et vous voulez lire, avant de publier, ce qu’il demande à votre communauté.',
+    teinte: '#518A00',
+    teinteTexte: '#2A6401',
+    basse: '#75AD00',
+  },
+]
+
+// La démonstration. Quatre temps, qui sont ceux du dispositif et rien d'autre : le
+// seuil recevable, le seuil franchi qui arrête tout, les trois axes, la cartographie.
+// Les textes sont ceux de la grille — on ne fabrique pas d'exemple flatteur.
+const DEMO = [
+  {
+    cle: 'seuil-ok',
+    etiquette: 'Seuil 1 sur 2',
+    titre: 'Trop de publicité pour la communauté ?',
+    reponse: 'Non, c’est respecté',
+    justification: 'Une seule sollicitation, annoncée, et le propos tient sans elle.',
+    note: 'Une réponse ne suffit pas : sans justification écrite, on ne passe pas.',
+  },
+  {
+    cle: 'seuil-franchi',
+    etiquette: 'Seuil 2 sur 2',
+    titre: 'Le monde montré est-il défiguré ?',
+    reponse: 'Oui, c’est franchi',
+    justification: 'Le décor dément ce que le créateur a toujours montré de sa vie.',
+    note: 'Un seuil franchi arrête la lecture. Les trois axes ne s’examinent pas, et aucune moyenne ne rachète un pacte rompu.',
+    rupture: true,
+  },
+  {
+    cle: 'axes',
+    etiquette: 'Les trois axes',
+    titre: 'Si les seuils tiennent, l’examen se poursuit',
+    note: 'Trois axes, trois positions, trois justifications. Aucune n’est pré-remplie, aucune n’est suggérée.',
+  },
+  {
+    cle: 'carto',
+    etiquette: 'La restitution',
+    titre: 'Une configuration, pas une performance',
+    note: 'Au centre le respect, vers l’extérieur l’exploitation. La surface ne se lit pas : elle ne totalise rien et ne hiérarchise rien.',
   },
 ]
 ---
@@ -77,7 +160,7 @@ const METHODE = [
       name="description"
       content="Un instrument qui lit le respect qu’un visuel publicitaire doit à la communauté qu’il adresse."
     />
-    <meta name="theme-color" content="#bfe4fb" />
+    <meta name="theme-color" content="#0b1a2e" />
     <link rel="icon" href="/logo-basira.png" />
     <meta property="og:title" content="Baṣīra" />
     <meta property="og:description" content="Rendre à l’adepte son discernement." />
@@ -85,56 +168,97 @@ const METHODE = [
     <link rel="preload" href="/fonts/SourceSerif4-Roman-VF.woff2" as="font" type="font/woff2" crossorigin />
   </head>
 
+  <!-- Posée AVANT tout rendu, et volontairement en ligne : elle autorise le CSS à
+       cacher ce qui doit entrer en animation, et à faire cligner l'œil. Sans elle —
+       script bloqué, JavaScript coupé — rien n'est caché et la page reste entière.
+       C'est la garantie que le contenu ne dépend jamais d'une animation. -->
+  <script is:inline>document.documentElement.classList.add('js')</script>
+
   <body class="seuil">
     <!-- Plus d'en-tête. L'affiche s'ouvre sur le ciel, sans barre qui la coiffe : la
          marque se tient dans le ciel même, et l'entrée est le bouton du héros. -->
 
     <main>
-      <!-- Le ciel -->
-      <section class="ciel">
-        <div class="nuages" aria-hidden="true" data-parallaxe style="--profondeur:0.28">
-          <span class="nuage nuage--1"></span>
-          <span class="nuage nuage--2"></span>
-          <span class="nuage nuage--3"></span>
-          <span class="nuage nuage--4"></span>
-        </div>
-
-        <div class="ciel__texte" data-parallaxe style="--profondeur:0.1">
+      <!-- ═══ L'ŒIL ═══ -->
+      <section class="scene">
+        <!-- Le fond. Trois halos très sourds, tirés du spectre de la couronne, qui
+             dérivent lentement et se croisent. Ce n'est pas un décor ajouté : c'est la
+             même idée que les arcs — le monde arrive de partout, et il bouge. Aucune
+             forme n'est reconnaissable, aucune ne clignote, rien n'appelle le clic.
+             Tout est en `transform` et `opacity` : le compositeur s'en charge, aucun
+             recalcul de mise en page, et la page reste fluide. -->
+        <!-- Le ciel. C'est la planche de l'autrice, recolorée par cartographie de
+             luminance : la structure des nuages et les étoiles sont conservées, mais
+             chaque niveau a été remplacé par une couleur du nuancier. L'original est
+             rose et violet — le cahier proscrit nommément les dégradés violets —, et
+             il n'en reste rien : la rampe va de l'encre à l'azur, avec une pointe du
+             vert du logo dans les hautes lumières.
+             1600 px pour 53 ko : un ciel flou se compresse très bien. La version de
+             800 px (20 ko) sert aux petits écrans. -->
+        <div class="ciel-fond" aria-hidden="true">
           <img
-            class="ciel__logo"
-            src="/logo-basira.png"
-            alt="Baṣīra"
-            width="553"
-            height="324"
-            data-anim="animate__fadeInDown"
+            src="/fond/ciel-basira.jpg"
+            srcset="/fond/ciel-basira-800.jpg 800w, /fond/ciel-basira.jpg 1600w"
+            sizes="100vw"
+            alt=""
+            width="1600"
+            height="1600"
+            fetchpriority="high"
           />
-          <h1 class="titre-geant" data-anim="animate__fadeInUp" data-retard="1">
-            Rendre à l’<span class="souligne">adepte</span><br />son discernement
-          </h1>
-          <p class="chapeau" data-anim="animate__fadeInUp" data-retard="2">
-            Baṣīra lit le respect qu’un visuel publicitaire doit à la communauté qu’il adresse.
-            L’analyste tranche et motive ; l’instrument tient la grille.
-          </p>
-          <a class="bouton bouton--encre bouton--grand" href="/app/" data-anim="animate__zoomIn" data-retard="3">
-            Commencer mon expérience
-          </a>
+        </div>
+        <div class="aura" aria-hidden="true">
+          <span class="aura__halo aura__halo--1"></span>
+          <span class="aura__halo aura__halo--2"></span>
+        </div>
+        <div class="scene__figure" data-anim="oeil">
+          <OeilBasira class="oeil--heros" titre="L’œil de Baṣīra : deux croissants et leur pupille" />
         </div>
 
-        <!-- La scène. Des objets du travail posés sur les nuages : un carnet, une loupe,
-             un casse-tête, une fusée, un repère. Aucun trophée, aucune étoile — rien qui
-             évoque un palmarès. Chacun flotte à son rythme. -->
-        <div class="scene3d" aria-hidden="true" data-parallaxe style="--profondeur:-0.16">
-          <span class="piece piece--1" data-anim="animate__bounceIn" data-retard="2"><img src="/3d-couleur/livre.png" alt="" width="256" height="256" /></span>
-          <span class="piece piece--2" data-anim="animate__bounceIn" data-retard="3"><img src="/3d-couleur/loupe.png" alt="" width="256" height="256" /></span>
-          <span class="piece piece--3" data-anim="animate__bounceIn" data-retard="4"><img src="/3d-couleur/casse-tete.png" alt="" width="256" height="256" /></span>
-          <span class="piece piece--4" data-anim="animate__bounceIn" data-retard="5"><img src="/3d-couleur/fusee.png" alt="" width="256" height="256" /></span>
-          <span class="piece piece--5" data-anim="animate__bounceIn" data-retard="6"><img src="/3d-couleur/boussole.png" alt="" width="256" height="256" /></span>
+        <div class="scene__texte">
+          <p class="nom" data-anim="haut" data-retard="1">
+            <span class="nom__arabe" lang="ar" dir="rtl">بصيرة</span>
+            <span class="nom__latin">Baṣīra</span>
+          </p>
+          <h1 class="devise" data-anim="haut" data-retard="2">
+            Rendre à l’adepte<br />son <em>discernement</em>
+          </h1>
+          <p class="vocation" data-anim="haut" data-retard="3">
+            Un instrument de diagnostic visuel. Il apprécie la justesse d’une médiation
+            publicitaire d’influence — non sa performance, mais le respect qu’elle doit
+            à la communauté qu’elle adresse.
+          </p>
+          <a class="bouton bouton--clair" href="#entrer" data-anim="haut" data-retard="4">Entrer dans l’instrument</a>
+        </div>
+      </section>
+
+      <!-- ═══ LES DEUX REGARDS ═══ -->
+      <section class="regards" id="entrer">
+        <header class="bloc__tete" data-anim="haut">
+          <h2>Deux acteurs ouvrent l’instrument</h2>
+          <p>Le troisième, l’adepte, n’y entre jamais. C’est pourtant en son nom qu’on lit.</p>
+        </header>
+
+        <div class="regards__paire">
+          {
+            REGARDS.map((r, i) => (
+              <a class="regard" href={`/app/${r.id}`} style={`--teinte:${r.teinte};--teinte-texte:${r.teinteTexte ?? r.teinte};--basse:${r.basse}`} data-anim="haut" data-retard={i + 1}>
+                <span class="regard__rang" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+                <span class="regard__nom">{r.nom}</span>
+                <span class="regard__desc">{r.desc}</span>
+                <span class="regard__detail">{r.detail}</span>
+                <span class="regard__entrer">
+                  Entrer
+                  <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h13M12 5l7 7-7 7" /></svg>
+                </span>
+              </a>
+            ))
+          }
         </div>
       </section>
 
       <!-- Trois façons de lire -->
       <section class="bloc">
-        <header class="bloc__tete" data-anim="animate__fadeInUp">
+        <header class="bloc__tete" data-anim="haut">
           <h2>Trois façons de lire<br />un contenu avec Baṣīra</h2>
           <p>
             La même grille, trois moments différents : ce qui circule déjà, ce qui n’existe pas
@@ -145,9 +269,9 @@ const METHODE = [
         <ul class="cartes">
           {
             MODES.map((o, i) => (
-              <li class="carte" style={`--teinte:${o.teinte}`} data-anim="animate__fadeInUp" data-retard={i}>
-                <span class="carte__visuel" aria-hidden="true">
-                  <img src={`/3d-couleur/${o.image}.png`} alt="" loading="lazy" width="512" height="512" />
+              <li class="carte" style={`--teinte:${o.teinte};--teinte-texte:${o.teinteTexte ?? o.teinte}`} data-anim="haut" data-retard={i}>
+                <span class="carte__marque" aria-hidden="true">
+                  <svg viewBox="0 0 48 48" width="46" height="46" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" set:html={MARQUES[o.marque]} />
                 </span>
                 <span class="carte__surtitre">{o.surtitre}</span>
                 <h3>{o.titre}</h3>
@@ -160,7 +284,7 @@ const METHODE = [
 
       <!-- La méthode -->
       <section class="bloc bloc--clair">
-        <header class="bloc__tete" data-anim="animate__fadeInUp">
+        <header class="bloc__tete" data-anim="haut">
           <h2>Ce que l’instrument tient,<br />et ce qu’il refuse</h2>
           <p>
             Baṣīra n’analyse rien à votre place. Il pose les questions dans l’ordre, exige une
@@ -171,10 +295,8 @@ const METHODE = [
         <ul class="rangs">
           {
             METHODE.map((o, i) => (
-              <li class="rang" style={`--teinte:${o.teinte}`} data-anim="animate__fadeInLeft" data-retard={i}>
-                <span class="rang__visuel" aria-hidden="true">
-                  <img src={`/3d-couleur/${o.image}.png`} alt="" loading="lazy" width="512" height="512" />
-                </span>
+              <li class="rang" style={`--teinte:${o.teinte};--teinte-texte:${o.teinteTexte ?? o.teinte}`} data-anim="cote" data-retard={i}>
+                <span class="rang__numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div class="rang__texte">
                   <h3>{o.titre}</h3>
                   <p>{o.texte}</p>
@@ -186,18 +308,57 @@ const METHODE = [
       </section>
 
       <!-- L'adepte, et la clôture -->
-      <section class="final">
-        <div class="nuages nuages--bas" aria-hidden="true">
-          <span class="nuage nuage--1"></span>
-          <span class="nuage nuage--3"></span>
+      <!-- ═══ LA DÉMONSTRATION ═══
+           Ce n'est pas une vidéo : c'est la page qui joue elle-même le chemin du
+           dispositif. Un jury peut l'arrêter, revenir, et vérifier que ce qui est
+           montré est bien ce que l'instrument fait — les textes sont ceux de la
+           grille, pas une mise en scène. -->
+      <section class="demo" id="demonstration">
+        <header class="bloc__tete" data-anim="haut">
+          <h2>Le chemin d’une lecture</h2>
+          <p>Quatre temps, dans l’ordre où l’instrument les impose. Vous pouvez l’arrêter à tout moment.</p>
+        </header>
+
+        <div class="demo__cadre" data-anim="haut" data-retard="1">
+          <ol class="demo__rail" role="list">
+            {DEMO.map((e, i) => (
+              <li class="demo__pas" data-pas={i} data-cle={e.cle} aria-hidden={i === 0 ? 'false' : 'true'}>
+                <span class="demo__etiquette">{e.etiquette}</span>
+                <h3 class="demo__titre">{e.titre}</h3>
+                {e.reponse && (
+                  <p class={`demo__reponse ${e.rupture ? 'demo__reponse--rupture' : ''}`}>
+                    <span class="demo__puce" aria-hidden="true"></span>
+                    {e.reponse}
+                  </p>
+                )}
+                {e.justification && <p class="demo__justif">« {e.justification} »</p>}
+                <p class="demo__note">{e.note}</p>
+              </li>
+            ))}
+          </ol>
+
+          <div class="demo__barre">
+            <button class="demo__bouton" type="button" data-demo-bascule aria-label="Mettre la démonstration en pause">
+              <span data-demo-icone>Pause</span>
+            </button>
+            <ol class="demo__plots" role="list">
+              {DEMO.map((e, i) => (
+                <li><button class="demo__plot" type="button" data-demo-aller={i} aria-label={`Aller au temps ${i + 1} : ${e.etiquette}`}></button></li>
+              ))}
+            </ol>
+            <a class="demo__lien" href="#entrer">Le faire soi-même</a>
+          </div>
         </div>
-        <div class="final__texte" data-anim="animate__zoomIn">
+      </section>
+
+      <section class="final">
+        <div class="final__texte" data-anim="haut">
           <h2>L’adepte n’ouvre pas l’outil.<br />C’est pourtant en son nom qu’on lit.</h2>
           <p>
             Il n’a pas de compte, et aucune donnée ne le concerne. Sa place reste vide, et elle est
             nommée sur chaque écran de travail.
           </p>
-          <a class="bouton bouton--encre bouton--grand" href="/app/">Commencer mon expérience</a>
+          <a class="bouton" href="#entrer">Choisir mon entrée</a>
         </div>
       </section>
     </main>
@@ -211,69 +372,111 @@ const METHODE = [
     </footer>
 
     <script>
+      // La révélation des entrées.
+      //
+      // Règle tenue ici, et à tenir partout : RIEN n'est caché tant que rien n'est là
+      // pour le révéler. Le CSS ne masque que sous la classe `js`, posée plus haut avant
+      // tout rendu. Sans JavaScript, script en échec, feuille non chargée : la page
+      // reste entièrement lisible.
       const moins = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
       const cibles = document.querySelectorAll('[data-anim]')
+      const reveler = (c) => c.classList.add('est-visible')
 
       if (moins) {
-        // Sous mouvement réduit : tout est posé d'emblée, rien n'entre, rien ne glisse.
-        cibles.forEach((c) => c.classList.add('est-visible'))
+        cibles.forEach(reveler)
       } else {
-        // — Les entrées —————————————————————————————————————
-        // Elles ne se jouent qu'au moment où l'élément paraît, et une seule fois.
         const observateur = new IntersectionObserver(
           (entrees) => {
             entrees.forEach((e) => {
               if (!e.isIntersecting) return
-              const cible = e.target
-              const retard = Number(cible.dataset.retard ?? 0)
-              window.setTimeout(() => {
-                cible.classList.add('animate__animated', cible.dataset.anim, 'est-visible')
-              }, retard * 120)
-              observateur.unobserve(cible)
+              window.setTimeout(() => reveler(e.target), Number(e.target.dataset.retard ?? 0) * 110)
+              observateur.unobserve(e.target)
             })
           },
-          { threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
+          { threshold: 0.12, rootMargin: '0px 0px -5% 0px' },
         )
         cibles.forEach((c) => observateur.observe(c))
 
-        // — Le parallaxe ———————————————————————————————————
-        // Chaque couche porte sa profondeur : positive, elle traîne derrière le
-        // défilement ; négative, elle le devance. Rien n'est écrit pendant l'événement
-        // de défilement lui-même — tout est reporté à la trame suivante, et seul
-        // `transform` est touché, donc aucun recalcul de mise en page.
-        const couches = [...document.querySelectorAll('[data-parallaxe]')]
-        let enAttente = false
+        // Le filet.
+        //
+        // Il ne pose PAS la même classe que la révélation normale, et c'est tout le
+        // point. Mesuré : dans un document masqué — onglet d'arrière-plan, fenêtre
+        // réduite — les transitions CSS ne progressent pas. Ajouter `est-visible`
+        // demandait une transition vers l'opacité 1 : elle ne se jouait jamais, et
+        // dix-sept blocs restaient invisibles sans limite de temps. Le filet pose donc
+        // `est-posee`, qui coupe la transition et peint directement.
+        window.setTimeout(() => cibles.forEach((c) => c.classList.add('est-posee')), 2500)
+      }
 
-        const poser = () => {
-          const y = window.scrollY
-          couches.forEach((couche) => {
-            const p = Number(getComputedStyle(couche).getPropertyValue('--profondeur')) || 0
-            couche.style.transform = `translate3d(0, ${(y * p).toFixed(2)}px, 0)`
+      // ── La démonstration ────────────────────────────────────────────────
+      //
+      // Elle ne démarre QUE lorsqu'elle est à l'écran, et s'arrête dès qu'elle n'y est
+      // plus : une animation qui tourne dans le vide consomme sans rien montrer. Sous
+      // `prefers-reduced-motion`, elle ne s'anime pas du tout — les quatre temps sont
+      // alors tous dépliés, lisibles d'un coup, et les commandes disparaissent.
+      const demo = document.querySelector('.demo__cadre')
+      if (demo) {
+        const pas = [...demo.querySelectorAll('.demo__pas')]
+        const plots = [...demo.querySelectorAll('[data-demo-aller]')]
+        const bascule = demo.querySelector('[data-demo-bascule]')
+        const icone = demo.querySelector('[data-demo-icone]')
+        const DUREE = 5200
+        let courant = 0
+        let minuteur = null
+        let enMarche = false
+
+        const poser = (i) => {
+          courant = (i + pas.length) % pas.length
+          pas.forEach((p, n) => {
+            const actif = n === courant
+            p.classList.toggle('est-actif', actif)
+            p.setAttribute('aria-hidden', actif ? 'false' : 'true')
           })
-          enAttente = false
+          plots.forEach((b, n) => {
+            b.classList.toggle('est-actif', n === courant)
+            b.setAttribute('aria-current', n === courant ? 'step' : 'false')
+          })
         }
 
-        window.addEventListener(
-          'scroll',
-          () => {
-            if (enAttente) return
-            enAttente = true
-            window.requestAnimationFrame(poser)
-          },
-          { passive: true },
+        const avancer = () => poser(courant + 1)
+        const demarrer = () => {
+          if (enMarche || moins) return
+          enMarche = true
+          minuteur = window.setInterval(avancer, DUREE)
+          demo.classList.add('est-en-marche')
+          icone.textContent = 'Pause'
+          bascule.setAttribute('aria-label', 'Mettre la démonstration en pause')
+        }
+        const arreter = () => {
+          enMarche = false
+          window.clearInterval(minuteur)
+          demo.classList.remove('est-en-marche')
+          icone.textContent = 'Lire'
+          bascule.setAttribute('aria-label', 'Reprendre la démonstration')
+        }
+
+        bascule.addEventListener('click', () => (enMarche ? arreter() : demarrer()))
+        plots.forEach((b, n) =>
+          b.addEventListener('click', () => {
+            arreter()
+            poser(n)
+          }),
         )
 
-        // Filet de sécurité. Sur un onglet masqué, `requestAnimationFrame` ne se réveille
-        // pas : le verrou `enAttente` resterait fermé et le parallaxe serait figé pour de
-        // bon, même après retour au premier plan. On rouvre le verrou et on repose les
-        // couches dès que la page redevient visible.
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState !== 'visible') return
-          enAttente = false
-          poser()
-        })
+        poser(0)
 
-        poser()
+        if (moins) {
+          // Mouvement réduit : les quatre temps sont dépliés, rien ne défile.
+          demo.classList.add('est-depliee')
+          pas.forEach((p) => p.setAttribute('aria-hidden', 'false'))
+        } else {
+          const veille = new IntersectionObserver(
+            (es) => es.forEach((e) => (e.isIntersecting ? demarrer() : arreter())),
+            { threshold: 0.4 },
+          )
+          veille.observe(demo)
+        }
       }
     </script>
   </body>

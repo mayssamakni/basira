@@ -35,7 +35,7 @@ export function imageContenu(c) {
 export const TONS = {
   lecture: { hex: '#0A6DD6', texte: 'text-primary-ink', fond: 'bg-primary-soft', plein: 'bg-primary', bord: 'border-primary/25' },
   veto: { hex: '#A35D1F', texte: 'text-veto', fond: 'bg-veto-soft', plein: 'bg-veto', bord: 'border-veto/30' },
-  neutre: { hex: '#637488', texte: 'text-muted-foreground', fond: 'bg-muted', plein: 'bg-muted-foreground', bord: 'border-border' },
+  neutre: { hex: '#5E6F82', texte: 'text-muted-foreground', fond: 'bg-muted', plein: 'bg-muted-foreground', bord: 'border-border' },
 }
 
 const cap = (s) => s[0].toUpperCase() + s.slice(1)

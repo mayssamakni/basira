@@ -17,7 +17,12 @@
      Un seul réglage pour tout l'instrument. Il se mesure sur les écrans les plus chargés
      — le recueil, l'évaluation —, jamais sur une page vide : un filigrane qui passe bien
      derrière un titre peut rendre un paragraphe illisible. */
-  --oeil-filigrane: 0.3;
+  /* Opacité MOYENNE. Le filigrane est posé derrière les cartes, qui sont opaques :
+     il n'altère donc jamais le contraste d'un texte, il n'affleure que dans les
+     marges. 0,16 est le réglage où l'œil se reconnaît encore sans tirer le regard
+     hors du dossier — mesuré sur les écrans les plus chargés (recueil, évaluation),
+     jamais sur une page vide. Un seul endroit pour le régler. */
+  --oeil-filigrane: 0.16;
 
   color-scheme: light;
   --background: 211 44% 98%;
@@ -47,9 +52,15 @@
   --marque: 211 91% 44%;
   --marque-soft: 211 88% 95%;
   --marque-ink: 211 74% 32%;
-  --createur: 211 74% 32%;
+  /* La marque prend le bleu du logo, le créateur son vert — la structure du logo
+     lui-même, et celle du seuil. L'ancien --createur-ink (#0C3C6E) était inventé.
+       --createur     = #2A6401, logo vert 2 — 7,19:1 sous du blanc
+       --createur-ink = #084201, logo vert 1 — 11,73:1 sur blanc
+     Le fond pâle reste le bleu doux partagé : le nuancier ne prévoit pas de vert
+     pâle, et on n'en invente pas un. */
+  --createur: 95 98% 20%;
   --createur-soft: 211 88% 95%;
-  --createur-ink: 211 80% 24%;
+  --createur-ink: 114 97% 13%;
   --page: 211 40% 97%;
   --marque-page: 211 40% 97%;
   --createur-page: 211 40% 97%;
@@ -129,3 +140,55 @@
 }
 
 
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   L'ŒIL EN FILIGRANE — le mouvement
+   ═══════════════════════════════════════════════════════════════════════════
+   Le même œil que le seuil, au même rythme : la page de travail et la page
+   d'accueil respirent d'un seul souffle. Rien ici ne récompense une action, rien
+   ne clignote pour attirer : un œil qui vit n'est pas une notification. */
+
+.oeil-filigrane .oeilb__paupiere {
+  transform: translateY(-168px);
+  animation: oeilb-cligner 9s cubic-bezier(0.22, 1, 0.36, 1) 2s infinite;
+  will-change: transform;
+}
+
+/* Un œil ne cligne pas à intervalle fixe : un clignement franc, puis un second plus
+   bref, puis rien pendant sept secondes. C'est l'irrégularité qui le fait vivre. */
+@keyframes oeilb-cligner {
+  0%, 7%  { transform: translateY(-168px); }
+  9.5%    { transform: translateY(0); }
+  12%     { transform: translateY(-168px); }
+  17%     { transform: translateY(-168px); }
+  19%     { transform: translateY(-4px); }
+  21%     { transform: translateY(-168px); }
+  100%    { transform: translateY(-168px); }
+}
+
+/* Deux pour cent d'échelle sur quatorze secondes : sous le seuil de ce qu'on
+   remarque, et c'est ce qui sépare une présence d'un tampon. */
+.oeil-filigrane {
+  animation: oeilb-respirer 14s ease-in-out 1s infinite;
+  /* Le suivi du curseur écrit `translate`. La transition l'adoucit : l'œil
+     s'oriente, il ne saute pas. `translate` est une propriété distincte de
+     `transform`, donc la respiration et le suivi n'entrent pas en conflit. */
+  transition: translate 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes oeilb-respirer {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oeil-filigrane,
+  .oeil-filigrane .oeilb__paupiere {
+    animation: none;
+  }
+  .oeil-filigrane {
+    transition: none;
+    translate: none;
+  }
+  .oeil-filigrane .oeilb__paupiere { transform: translateY(-168px); }
+}

@@ -30,7 +30,7 @@ export function Parcours({ actuelle, liens = {}, compact = false, vertical = fal
             <span
               className={cn(
                 'h-6 w-1 shrink-0 rounded-full',
-                faite ? 'bg-primary' : active ? 'bg-gradient-to-b from-primary to-[#14B897]' : 'bg-black/[0.08]',
+                faite ? 'bg-primary' : active ? 'bg-primary' : 'bg-black/[0.08]',
               )}
             />
             <span
@@ -56,7 +56,7 @@ export function Parcours({ actuelle, liens = {}, compact = false, vertical = fal
                 faite
                   ? 'bg-primary'
                   : active
-                  ? 'bg-gradient-to-r from-primary via-primary/90 to-[#14B897]'
+                  ? 'bg-primary'
                   : 'bg-black/[0.08]',
               )}
             />

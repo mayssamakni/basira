@@ -9,7 +9,6 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "animate.css": "^4.1.1",
     "clsx": "^2.1.1",
     "lottie-web": "^5.13.0",
     "motion": "^14.6.0",

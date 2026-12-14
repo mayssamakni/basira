@@ -32,6 +32,44 @@ function Svg({ weight, children, ...props }) {
   )
 }
 
+// ── Les trois symboles propres à Baṣīra ─────────────────────────────────────
+//
+// Le manuscrit les nomme : « l'œil, le losange du seuil et la ligne de limite ». Ils
+// manquaient au jeu, qui n'avait que des icônes d'application — une ampoule, un
+// bouclier, un cadre de portrait. Ces trois-là ne sont pas interchangeables avec
+// celles d'un répertoire : elles ne veulent dire quelque chose que dans ce dispositif.
+
+/** L'œil. L'amande des deux croissants, et la pupille à leur intersection. */
+export const Oeil = (p) => (
+  <Svg {...p}>
+    <path d="M2.4 12s3.7-6 9.6-6 9.6 6 9.6 6-3.7 6-9.6 6-9.6-6-9.6-6Z" />
+    <circle cx="12" cy="12" r="3.1" />
+  </Svg>
+)
+
+/** Le losange du seuil. Une décision binaire : on passe, ou l'on s'arrête. */
+export const Losange = (p) => (
+  <Svg {...p}>
+    <path d="M12 3.2 20.8 12 12 20.8 3.2 12Z" />
+  </Svg>
+)
+
+/** Le losange franchi. Le même, barré : la ligne a été passée, la lecture s'arrête. */
+export const LosangeFranchi = (p) => (
+  <Svg {...p}>
+    <path d="M12 3.2 20.8 12 12 20.8 3.2 12Z" />
+    <path d="M8.1 8.1l7.8 7.8" />
+  </Svg>
+)
+
+/** La ligne de limite. Ce que l'instrument ne franchit pas, et ne mesure pas. */
+export const Limite = (p) => (
+  <Svg {...p}>
+    <path d="M3 12h18" />
+    <path d="M6.5 7.4V4.2M12 7.4V4.2M17.5 7.4V4.2" />
+  </Svg>
+)
+
 export const ArrowLeft = (p) => (
   <Svg {...p}>
     <path d="M19 12H5" />

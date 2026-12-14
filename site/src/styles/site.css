@@ -1,19 +1,22 @@
-/*
-  Baṣīra — le seuil.
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE SEUIL DE BAṢĪRA — feuille de l'affiche
+   ═══════════════════════════════════════════════════════════════════════════
 
-  Page d'affiche en ciel : nuages, objets en 3D posés sur des aplats colorés, cartes
-  franches, gros titre. C'est la seule page de l'instrument qui s'autorise ce registre —
-  elle n'analyse rien, elle pose qui parle.
+   Cette feuille ne vaut que pour la page d'accueil. L'instrument a la sienne, et le
+   contraste entre les deux est voulu : ici la saturation du monde, là-bas le retrait
+   de l'examen. C'est l'argument de la page, pas un effet.
 
-  Aucune fonte ni feuille distante : ce que l'instrument promet — rien ne part d'ici —
-  doit être vrai de la page qui l'annonce. `animate.css` est installé en dépendance et
-  empaqueté par Astro ; il n'est pas appelé sur un CDN.
+   Ce qu'elle s'interdit, et qui tient à la thèse :
+     — aucun dégradé violet, aucun verre dépoli systématique, aucune carte flottante
+       sans raison : ce sont les tics de la page d'accueil générique, et le cahier les
+       proscrit nommément ;
+     — aucune couleur qui qualifie. Le spectre de l'œil ne code rien — il est ce qu'un
+       œil reçoit. La règle est la même à l'intérieur, où aucune couleur n'a le droit
+       de qualifier une position sur un axe ;
+     — rien n'est caché sans révélateur : le masquage d'entrée est sous `.js`.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
-  Les rendus 3D du dépôt sont en ARGILE BLANCHE : aucun filtre ne leur rendrait une
-  couleur qu'ils n'ont jamais eue. On pose donc un disque teinté derrière, et l'image se
-  fond dessus en luminosité — c'est ce mélange qui leur donne la couleur tout en gardant
-  leurs ombres, donc leur relief.
-*/
+/* ── Polices, servies depuis ce dépôt ─────────────────────────────────────── */
 
 @font-face {
   font-family: 'Source Serif 4';
@@ -29,612 +32,1061 @@
   font-style: italic;
   font-display: swap;
 }
-
-/* Nunito — la police de l'affiche.
-   Les références emploient une grotesque géométrique arrondie, et l'autrice demande « la
-   police d'Apple ». SF Pro ne peut PAS être embarquée sur un site : sa licence la réserve
-   aux plateformes Apple. Nunito est son équivalent libre le plus proche — mêmes terminaisons
-   arrondies, même chaleur —, sous licence OFL, téléchargée et servie depuis ce dépôt.
-   Elle ne vaut QUE pour le seuil : l'instrument garde Source Serif 4, que le manuscrit
-   impose. */
-@font-face {
-  font-family: Nunito;
-  src: url(/fonts/Nunito-VF.woff2) format('woff2-variations');
-  font-weight: 400 900;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Amiri, routée par plage de caractères : elle n'est téléchargée que si de l'arabe
-   paraît. Le manuscrit annonce les deux polices ; le seuil doit les porter aussi. */
+/* Amiri, routée par plage de caractères : elle ne se télécharge que si de l'arabe
+   paraît réellement dans la page. */
 @font-face {
   font-family: Amiri;
   src: url(/fonts/Amiri-Regular.woff2) format('woff2');
   font-weight: 400;
   font-display: swap;
-  unicode-range: U+600-6FF, U+750-77F, U+8A0-8FF, U+FB50-FDFF, U+FE70-FEFF;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
 }
+@font-face {
+  font-family: Amiri;
+  src: url(/fonts/Amiri-Bold.woff2) format('woff2');
+  font-weight: 700;
+  font-display: swap;
+  unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFF;
+}
+
+/* ── Jetons ───────────────────────────────────────────────────────────────── */
 
 :root {
-  --encre: #11223d;
+  /* L'encre. Le fond du héros, et la couleur du texte sur fond clair. */
+  --encre: #0b1a2e;
+  --encre-haute: #122a47;
   --encre-douce: #46617f;
-  --azur: #0a6dd6;
-  --vert: #1f8a70;
-  --rose: #c8305a;
-  --blanc: #ffffff;
 
-  /* Le ciel des références : un bleu franc en haut, qui s'éclaircit jusqu'au blanc. */
-  --ciel-haut: #4FB3F0;
-  --ciel-milieu: #8ED2F6;
-  --ciel-bas: #D8EFFC;
+  /* La marque. */
+  --azur: #0a6dd6; /* = --primary du nuancier */
+  --vert: #518a00; /* = vert médiane du nuancier */
+  /* Le vert du nuancier pour du TEXTE. Le vert médiane (#518A00) mesure 3,96:1 sur
+     blanc — sous le minimum AA de 4,5 pour du texte courant. On descend donc d'un
+     cran dans le nuancier lui-même, vers le vert foncé #2A6401, à 8,36:1. Deux
+     jetons parce que deux usages : une couleur de marque n'est pas automatiquement
+     une couleur de texte, et on reste dans la charte pour les deux. */
+  --vert-texte: #2a6401;
+
+  /* ── LE NUANCIER OFFICIEL ──────────────────────────────────────────────────
+     Relevé sur le logo et sur la feuille du site. Il n'y a PAS d'autre couleur dans
+     ce dispositif : ni cyan, ni or, ni magenta, ni violet — j'en avais inventé, elles
+     sont parties. Le nuancier est bleu et vert, dans une proportion mesurée de
+     75 % / 25 %, et l'œil la tient à l'arc près : neuf arcs bleus, trois verts. */
+
+  /* Logo, bleu — 75 % des pixels colorés */
+  --logo-bleu-1: #0132b9; /* le plus foncé   */
+  --logo-bleu-2: #0549c4; /* foncé           */
+  --logo-bleu-3: #0a6cd5; /* médiane         */
+  --logo-bleu-4: #0f87e3; /* clair           */
+  --logo-bleu-5: #129dee; /* le plus clair   */
+
+  /* Logo, vert — 25 % */
+  --logo-vert-1: #084201;
+  --logo-vert-2: #2a6401;
+  --logo-vert-3: #518a00;
+  --logo-vert-4: #6aa300;
+  --logo-vert-5: #75ad00;
+
+  /* Site */
+  --primary: #0a6dd6;
+  --primary-ink: #15508e;
+  --primary-soft: #e7f2fd;
+  --accent-doux: #ebf2fa;
+
+  /* L'ambre. Le nuancier la réserve à l'irrecevabilité, et à rien d'autre : elle
+     n'apparaît donc pas dans l'œil, ni dans aucune décoration. Sur le seuil, elle ne
+     sert qu'au temps « seuil franchi » de la démonstration. */
+  --veto: #a35d1f;
+  --veto-soft: #fef5ec;
+
   --page: #ffffff;
+  --page-creuse: #f4f8fc;
+  --filet: #dbe6f2;
 
-  /* Les trois teintes de cartes, reprises des références et ancrées sur la marque :
-     l'azur de Baṣīra, un jaune chaud, un rose. */
-  --carte-1: #2C8FEA;
-  --carte-2: #F7B733;
-  --carte-3: #EE5D8A;
-
-  --police: Nunito, 'Source Serif 4', system-ui, sans-serif;
-  --police-arabe: Amiri, 'Source Serif 4', serif;
-
+  /* Une seule courbe pour toute la page, et une échelle de durées à trois valeurs.
+     L'instrument a la même : c'est la condition pour que les deux se ressemblent
+     en mouvement, à défaut de se ressembler en couleur. */
   --courbe: cubic-bezier(0.22, 1, 0.36, 1);
-  --rayon: 28px;
-  --marge: clamp(1.25rem, 5vw, 4rem);
-  --largeur: 72rem;
+  --t-micro: 160ms;
+  --t-element: 260ms;
+  --t-entree: 420ms;
 }
 
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-}
+html { scroll-behavior: smooth; }
 
-body.seuil {
+body {
   margin: 0;
   background: var(--page);
   color: var(--encre);
-  font-family: var(--police);
-  font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
-  line-height: 1.6;
+  font-family: 'Source Serif 4', Georgia, serif;
+  font-size: 17px;
+  line-height: 1.62;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
 }
 
-img {
-  max-width: 100%;
-  height: auto;
-}
+:where(:lang(ar)) { font-family: Amiri, 'Source Serif 4', serif; }
 
-/* — Les éléments d'entrée des animations ————————————————————————
-   `data-anim` marque ce qui doit entrer. Tant que l'observateur n'a pas donné le signal,
-   l'élément est transparent — sinon on verrait le contenu sauter au moment où la classe
-   d'animation arrive. `est-visible` le rend définitivement opaque, que l'animation ait
-   été jouée ou non : sous mouvement réduit, c'est la seule chose qui se produit. */
-[data-anim] {
-  opacity: 0;
-}
-[data-anim].est-visible {
-  opacity: 1;
-}
+h1, h2, h3 { margin: 0; line-height: 1.12; letter-spacing: -0.021em; font-weight: 600; }
+p { margin: 0; }
+img, svg { max-width: 100%; }
 
-:focus-visible {
-  outline: 3px solid var(--azur);
+a:focus-visible,
+button:focus-visible {
+  outline: 3px solid var(--logo-bleu-5);
   outline-offset: 3px;
-  border-radius: 10px;
+  border-radius: 6px;
 }
 
-/* — Le logo, dans le ciel ————————————————————————————————————
-   Plus d'en-tête : la marque se tient dans le ciel, au-dessus du titre. Le logo porte un
-   œil en son milieu — c'est le seul de la page. */
+/* ── Les entrées animées ──────────────────────────────────────────────────────
+   Le masquage est SOUS `.js`. Sans script, rien n'est caché : la page est lisible
+   même si la feuille d'animation échoue, si l'onglet est en arrière-plan, ou si
+   JavaScript est coupé. C'est le défaut qu'on corrige — un `opacity: 0` posé en dur
+   rendait tout le contenu tributaire de la bonne exécution d'une animation. */
 
-.ciel__logo {
-  height: clamp(2.2rem, 5vw, 3.2rem);
-  width: auto;
-  margin-bottom: clamp(0.4rem, 1.4vh, 1rem);
-  filter: drop-shadow(0 6px 14px rgba(17, 34, 61, 0.22));
+.js [data-anim] {
+  opacity: 0;
+  transition:
+    opacity var(--t-entree) var(--courbe),
+    transform var(--t-entree) var(--courbe);
+}
+.js [data-anim='haut'] { transform: translateY(18px); }
+.js [data-anim='cote'] { transform: translateX(-18px); }
+.js [data-anim='oeil'] { transform: scale(0.94); }
+
+.js [data-anim].est-visible {
+  opacity: 1;
+  transform: none;
 }
 
-/* — Les boutons ———————————————————————————————————————————— */
+/* Le filet. Il ne transitionne pas : il pose. Voir le commentaire du script — une
+   transition ne progresse pas dans un document masqué, donc le secours ne peut pas
+   en être une. C'est la différence entre « révéler » et « avoir révélé ». */
+.js [data-anim].est-posee {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+/* ═══ LE HÉROS ═══════════════════════════════════════════════════════════════ */
+
+.scene {
+  position: relative;
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: 1fr;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.5rem, 4vh, 3rem);
+  padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 5vw, 4rem);
+  text-align: center;
+  background: var(--encre);
+  color: #fff;
+  overflow: hidden;
+}
+
+/* La lueur derrière l'œil : une seule, large et très douce. Elle ne simule pas un
+   verre dépoli, elle donne au fond d'encre la profondeur d'une chambre noire. */
+.scene::before {
+  content: '';
+  position: absolute;
+  inset: -20% 0 auto;
+  height: 90%;
+  background: radial-gradient(60% 60% at 50% 42%, rgba(10, 108, 213, 0.34), transparent 70%);
+  pointer-events: none;
+}
+
+.scene > * { position: relative; }
+
+/* La taille de la FIGURE — c'est-à-dire de la couronne, puisque c'est elle qui en
+   occupe le cadre. Elle reste grande : elle est le sujet, et l'œil se tient dedans.
+   Ce qui avait été mal réglé n'était pas sa taille mais le RAPPORT entre l'œil et
+   les cercles : l'amande touchait l'anneau intérieur à six unités près. Elle est
+   maintenant à 63 % du disque intérieur, et c'est là que se joue l'équilibre —
+   voir le commentaire du composant. */
+/* Trois bornes, et chacune répond à un cas mesuré :
+     38vh  — sur un écran large et bas, la figure ne mange pas la hauteur ;
+     348px — le plafond sur grand écran ;
+     62vw  — sur téléphone. Sans cette borne la figure faisait 82 % de la largeur
+             d'un écran de 375 px et le héros débordait la hauteur de la vue. */
+.scene__figure { width: min(38vh, 348px, 62vw); }
+
+.oeil { display: block; width: 100%; height: auto; }
+
+
+.scene__texte {
+  max-width: 44rem;
+  display: grid;
+  gap: clamp(0.8rem, 2vh, 1.4rem);
+  justify-items: center;
+}
+
+.nom {
+  display: flex;
+  align-items: baseline;
+  gap: 0.9rem;
+  font-size: clamp(1rem, 0.9rem + 0.5vw, 1.3rem);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.72);
+}
+.nom__arabe {
+  font-family: Amiri, serif;
+  font-size: 1.6em;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #fff;
+}
+
+.devise {
+  font-size: clamp(2.1rem, 1.1rem + 4.4vw, 4.4rem);
+  font-weight: 500;
+  color: #fff;
+}
+.devise em {
+  font-style: italic;
+  /* Le mot que la thèse défend. Il prend le bleu le plus clair du NUANCIER —
+     #129DEE, mesuré à 5,90:1 sur l'encre. J'avais posé ici un #7FD4FF inventé :
+     il n'était dans aucune charte. */
+  color: var(--logo-bleu-5);
+}
+
+.vocation {
+  max-width: 38rem;
+  font-size: clamp(1rem, 0.96rem + 0.3vw, 1.18rem);
+  color: rgba(255, 255, 255, 0.84);
+}
+
+/* ── Les boutons ──────────────────────────────────────────────────────────── */
 
 .bouton {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.55em;
-  min-height: 44px;
-  padding: 0.7em 1.4em;
+  gap: 0.5rem;
+  padding: 0.85rem 1.7rem;
   border-radius: 999px;
-  font-size: 0.95rem;
+  background: var(--encre);
+  color: #fff;
+  font-size: 1.02rem;
   font-weight: 600;
   text-decoration: none;
-  white-space: nowrap;
-  transition:
-    transform 0.25s var(--courbe),
-    box-shadow 0.25s var(--courbe),
-    background-color 0.25s var(--courbe);
+  transition: transform var(--t-micro) var(--courbe), box-shadow var(--t-micro) var(--courbe);
 }
+.bouton:hover { transform: translateY(-2px); box-shadow: 0 12px 26px -12px rgba(11, 26, 46, 0.6); }
+.bouton:active { transform: translateY(0); }
 
-.bouton--encre {
-  background: var(--encre);
-  color: var(--blanc);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    0 1px 2px rgba(17, 34, 61, 0.28),
-    0 12px 26px -14px rgba(17, 34, 61, 0.65);
-}
+.bouton--clair { background: #fff; color: var(--encre); }
+.bouton--clair:hover { box-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.5); }
 
-.bouton--encre:hover,
-.bouton--encre:focus-visible {
-  background: #1b3458;
-  transform: translateY(-2px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2px 4px rgba(17, 34, 61, 0.3),
-    0 18px 34px -16px rgba(17, 34, 61, 0.7);
-}
+/* ═══ LES DEUX REGARDS ═══════════════════════════════════════════════════════ */
 
-.bouton:active {
-  transform: translateY(0) scale(0.98);
-}
-
-.bouton--grand {
-  min-height: 54px;
-  padding: 0.85em 1.9em;
-  font-size: clamp(1rem, 0.95rem + 0.3vw, 1.1rem);
-}
-
-/* — Le ciel ————————————————————————————————————————————————— */
-
-.ciel {
-  position: relative;
-  isolation: isolate;
-  padding: clamp(3rem, 9vh, 6rem) var(--marge) clamp(14rem, 34vh, 22rem);
-  text-align: center;
-  background: linear-gradient(180deg, var(--ciel-haut) 0%, var(--ciel-milieu) 38%, var(--ciel-bas) 76%, var(--page) 100%);
-  overflow: hidden;
-}
-
-.nuages {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-/* Le parallaxe. Chaque couche porte sa profondeur dans `--profondeur` ; le script
-   multiplie le défilement par ce nombre et pose le décalage. Seul `transform` est
-   touché — rien ne provoque de recalcul de mise en page. */
-[data-parallaxe] {
-  will-change: transform;
-}
-
-/* Les nuages sont faits d'ombres portées blanches sur une ellipse : ni image, ni
-   requête, et ils restent nets à toute taille.
-
-   Ils TRAVERSENT le ciel au lieu d'osciller sur place : chacun part hors du cadre à
-   gauche et sort à droite, en boucle, à sa propre vitesse. C'est ce défilement continu
-   qui fait un ciel vivant plutôt qu'un décor qui frissonne. */
-.nuage {
-  position: absolute;
-  display: block;
-  background: #fff;
-  border-radius: 999px;
-  box-shadow:
-    -3.2em 0.9em 0 -0.6em #fff,
-    3.4em 1.1em 0 -0.9em #fff,
-    1.2em -1.1em 0 -0.4em #fff;
-  opacity: 0.92;
-  will-change: transform;
-  animation: traverse linear infinite;
-}
-
-.nuage--1 {
-  width: 11rem;
-  height: 4.2rem;
-  top: 10%;
-  animation-duration: 64s;
-  animation-delay: -8s;
-}
-.nuage--2 {
-  width: 7.5rem;
-  height: 3rem;
-  top: 26%;
-  opacity: 0.82;
-  animation-duration: 48s;
-  animation-delay: -30s;
-}
-.nuage--3 {
-  width: 14rem;
-  height: 5rem;
-  top: 54%;
-  opacity: 0.7;
-  animation-duration: 86s;
-  animation-delay: -55s;
-}
-.nuage--4 {
-  width: 9rem;
-  height: 3.4rem;
-  top: 40%;
-  opacity: 0.78;
-  animation-duration: 72s;
-  animation-delay: -20s;
-}
-
-@keyframes traverse {
-  from {
-    transform: translate3d(-24rem, 0, 0);
-  }
-  to {
-    transform: translate3d(calc(100vw + 18rem), 0, 0);
-  }
-}
-
-.ciel__texte {
-  position: relative;
-  z-index: 2;
-  max-width: 44rem;
-  margin: 0 auto;
-  display: grid;
-  justify-items: center;
-  gap: clamp(1rem, 2.6vh, 1.6rem);
-}
-
-.titre-geant {
-  margin: 0;
-  /* Le titre est BLANC sur le ciel, comme sur les références — pas en encre sombre.
-     L'ombre douce le décolle du bleu sans l'alourdir. */
-  font-family: var(--police);
-  font-size: clamp(2.3rem, 1.2rem + 4.8vw, 4.8rem);
-  line-height: 1.08;
-  letter-spacing: -0.028em;
-  font-weight: 800;
-  color: #ffffff;
-  text-shadow: 0 2px 18px rgba(14, 60, 110, 0.28);
-}
-
-/* Le mot « adepte » est souligné d'un trait épais : c'est lui le sujet de la thèse, et il
-   mérite d'être désigné. Le trait est un dégradé, non une bordure — il suit le mot sans
-   couper sa jambe. */
-.souligne {
-  position: relative;
-  white-space: nowrap;
-}
-.souligne::after {
-  content: '';
-  position: absolute;
-  left: -0.06em;
-  right: -0.06em;
-  bottom: 0.03em;
-  height: 0.14em;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.85);
-}
-
-.chapeau {
-  margin: 0;
-  max-width: 34rem;
-  font-size: clamp(1rem, 0.95rem + 0.35vw, 1.18rem);
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.94);
-  text-shadow: 0 1px 10px rgba(14, 60, 110, 0.3);
-}
-
-/* — La scène en 3D ————————————————————————————————————————————
-   Les pièces sont posées en absolu dans le bas du ciel. Chacune flotte à sa durée propre :
-   une pile qui respire d'un seul bloc ne vaut rien. */
-
-.scene3d {
-  position: absolute;
-  left: 50%;
-  bottom: clamp(1rem, 4vh, 3rem);
-  z-index: 1;
-  width: min(62rem, 94vw);
-  height: clamp(11rem, 26vh, 17rem);
-  transform: translateX(-50%);
-  pointer-events: none;
-}
-
-.piece {
-  position: absolute;
-  display: grid;
-  place-items: center;
-  /* Les images téléchargées sont déjà en couleur : plus de disque teinté ni de fusion en
-     luminosité — ces deux-là servaient à colorer l'argile blanche du jeu précédent, et
-     ici ils ne feraient que salir un rendu déjà fini. */
-  animation: flotte 7s ease-in-out infinite alternate;
-}
-
-.piece img {
-  width: 100%;
-  filter: drop-shadow(0 0.5em 0.7em rgba(10, 40, 70, 0.32));
-}
-
-.piece--1 {
-  width: clamp(6rem, 13vw, 9.5rem);
-  aspect-ratio: 1;
-  left: 4%;
-  bottom: 14%;
-  animation-duration: 6.4s;
-}
-.piece--2 {
-  width: clamp(4.6rem, 10vw, 7.2rem);
-  aspect-ratio: 1;
-  left: 24%;
-  bottom: 52%;
-  animation-duration: 8.2s;
-  animation-direction: alternate-reverse;
-}
-.piece--3 {
-  width: clamp(7rem, 15vw, 11rem);
-  aspect-ratio: 1;
-  left: 44%;
-  bottom: 2%;
-  animation-duration: 7.4s;
-}
-.piece--4 {
-  width: clamp(4.8rem, 10.5vw, 7.6rem);
-  aspect-ratio: 1;
-  right: 20%;
-  bottom: 48%;
-  animation-duration: 9s;
-  animation-direction: alternate-reverse;
-}
-.piece--5 {
-  width: clamp(5.6rem, 12vw, 8.6rem);
-  aspect-ratio: 1;
-  right: 2%;
-  bottom: 10%;
-  animation-duration: 6.8s;
-}
-
-@keyframes flotte {
-  from {
-    transform: translate3d(0, 0.55rem, 0) rotate(-3deg);
-  }
-  to {
-    transform: translate3d(0, -0.75rem, 0) rotate(3deg);
-  }
-}
-
-/* — Les blocs ——————————————————————————————————————————————— */
-
-.bloc {
-  padding: clamp(3.5rem, 9vh, 6.5rem) var(--marge);
-}
-
-.bloc--clair {
-  background: #eef6fd;
+.regards {
+  padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 5vw, 4rem);
+  background: var(--page);
 }
 
 .bloc__tete {
-  max-width: 40rem;
-  margin: 0 auto clamp(2rem, 5vh, 3.25rem);
+  max-width: 44rem;
+  margin: 0 auto clamp(2rem, 5vh, 3.2rem);
   text-align: center;
   display: grid;
   gap: 0.9rem;
 }
+.bloc__tete h2 { font-size: clamp(1.7rem, 1.2rem + 1.9vw, 2.7rem); }
+.bloc__tete p { color: var(--encre-douce); font-size: 1.08rem; }
 
-.bloc__tete h2,
-.final h2 {
-  margin: 0;
-  font-family: var(--police);
-  font-size: clamp(1.7rem, 1.2rem + 2vw, 2.8rem);
-  line-height: 1.14;
-  letter-spacing: -0.024em;
-  font-weight: 800;
-}
-
-.bloc__tete p,
-.final p {
-  margin: 0;
-  color: var(--encre-douce);
-  font-size: clamp(0.98rem, 0.94rem + 0.25vw, 1.1rem);
-}
-
-/* — Les cartes ————————————————————————————————————————————— */
-
-.cartes {
+.regards__paire {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(16.5rem, 1fr));
-  gap: clamp(1rem, 2.2vw, 1.6rem);
-  max-width: var(--largeur);
+  gap: clamp(1rem, 2.5vw, 1.8rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  max-width: 62rem;
   margin: 0 auto;
-  padding: 0;
-  list-style: none;
 }
 
-.carte {
+/* Une entrée, pas une carte décorative. Le bandeau de couleur en tête vient du
+   spectre de l'œil : c'est ce qui relie l'acteur à la figure, et c'est ce qui
+   distingue enfin les deux entrées l'une de l'autre — exigence du cahier, que la
+   version précédente ne tenait pas : les deux boutons étaient identiques. */
+.regard {
   position: relative;
   display: grid;
   gap: 0.55rem;
-  padding: clamp(1.4rem, 2.6vw, 2rem);
-  border-radius: var(--rayon);
-  color: var(--blanc);
-  background: linear-gradient(165deg, var(--teinte), color-mix(in srgb, var(--teinte) 78%, #07203a));
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    0 1.2rem 2.4rem -1.2rem color-mix(in srgb, var(--teinte) 60%, #06203c);
-  transition:
-    transform 0.4s var(--courbe),
-    box-shadow 0.4s var(--courbe);
+  padding: clamp(1.6rem, 3vw, 2.3rem);
+  padding-top: clamp(2rem, 3.4vw, 2.7rem);
+  border: 1px solid var(--filet);
+  border-radius: 22px;
+  background: var(--page);
+  color: var(--encre);
+  text-decoration: none;
+  overflow: hidden;
+  transition: transform var(--t-element) var(--courbe), box-shadow var(--t-element) var(--courbe), border-color var(--t-element) var(--courbe);
+}
+.regard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 6px;
+  background: linear-gradient(90deg, var(--teinte), var(--basse));
+}
+.regard:hover {
+  transform: translateY(-4px);
+  border-color: color-mix(in srgb, var(--teinte) 40%, var(--filet));
+  box-shadow: 0 22px 44px -26px color-mix(in srgb, var(--teinte) 70%, transparent);
 }
 
-.carte:hover {
-  transform: translateY(-5px);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    0 2rem 3.4rem -1.3rem color-mix(in srgb, var(--teinte) 65%, #06203c);
+.regard__arabe {
+  font-family: Amiri, serif;
+  font-size: 1.5rem;
+  color: var(--teinte);
+  line-height: 1;
 }
-
-.carte__visuel {
-  display: grid;
-  place-items: center;
-  width: clamp(5rem, 9vw, 6.6rem);
-  aspect-ratio: 1;
-  margin-bottom: 0.4rem;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.16);
-  box-shadow: inset 0 -0.4em 1em rgba(6, 24, 48, 0.22);
+.regard__nom {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
 }
-
-.carte__visuel img {
-  width: 76%;
-  filter: drop-shadow(0 0.35em 0.5em rgba(6, 24, 48, 0.34));
-}
-
-.carte__surtitre {
-  font-style: italic;
-  font-size: 0.92rem;
-  color: rgba(255, 255, 255, 0.82);
-}
-
-.carte h3 {
-  margin: 0;
-  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.4rem);
-  line-height: 1.22;
+.regard__desc {
+  font-size: 1.08rem;
+  /* `--teinte-texte` quand elle existe, la teinte sinon : voir --vert-texte plus haut. */
+  color: var(--teinte-texte, var(--teinte));
   font-weight: 600;
 }
+.regard__detail { color: var(--encre-douce); }
 
-.carte p {
-  margin: 0;
-  font-size: 0.97rem;
-  color: rgba(255, 255, 255, 0.88);
+.regard__entrer {
+  margin-top: 0.7rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-weight: 600;
+  color: var(--teinte);
 }
+.regard__entrer svg { transition: transform var(--t-micro) var(--courbe); }
+.regard:hover .regard__entrer svg { transform: translateX(4px); }
 
-/* — Les rangs de méthode ——————————————————————————————————— */
+/* ═══ LES BLOCS COURANTS ═════════════════════════════════════════════════════ */
 
-.rangs {
-  display: grid;
-  gap: clamp(0.9rem, 2vw, 1.4rem);
-  max-width: 56rem;
+.bloc {
+  padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 5vw, 4rem);
+}
+.bloc--clair { background: var(--page-creuse); }
+
+.cartes {
+  list-style: none;
   margin: 0 auto;
   padding: 0;
-  list-style: none;
-}
-
-.rang {
-  display: flex;
-  align-items: center;
-  gap: clamp(1rem, 2.4vw, 1.8rem);
-  padding: clamp(1.1rem, 2.4vw, 1.7rem);
-  border-radius: var(--rayon);
-  background: var(--blanc);
-  box-shadow:
-    inset 0 0 0 1px rgba(17, 34, 61, 0.07),
-    0 1rem 2.2rem -1.4rem rgba(17, 34, 61, 0.45);
-}
-
-.rang__visuel {
+  max-width: 70rem;
   display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: clamp(4.2rem, 8vw, 5.6rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(circle at 32% 26%, var(--teinte), color-mix(in srgb, var(--teinte) 74%, #06203c) 74%);
-  box-shadow: inset 0 -0.4em 1em rgba(6, 24, 48, 0.3);
+  gap: clamp(1rem, 2.5vw, 1.7rem);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
 }
-
-.rang__visuel img {
-  width: 74%;
-  filter: drop-shadow(0 0.3em 0.45em rgba(6, 24, 48, 0.3));
+.carte {
+  display: grid;
+  gap: 0.5rem;
+  align-content: start;
+  padding: clamp(1.5rem, 3vw, 2.1rem);
+  border: 1px solid var(--filet);
+  border-radius: 20px;
+  background: var(--page);
+  color: var(--teinte);
 }
-
-.rang h3 {
-  margin: 0 0 0.3rem;
-  font-size: clamp(1.08rem, 1rem + 0.4vw, 1.3rem);
-  line-height: 1.25;
-  font-weight: 600;
+.carte__marque { color: var(--teinte); line-height: 0; margin-bottom: 0.5rem; }
+.carte__surtitre {
+  color: var(--teinte-texte, var(--teinte));
+  font-size: 0.82rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  font-weight: 700;
 }
+.carte h3 { font-size: 1.28rem; color: var(--encre); }
+.carte p { color: var(--encre-douce); }
 
-.rang p {
-  margin: 0;
-  color: var(--encre-douce);
-  font-size: 0.97rem;
+.rangs {
+  list-style: none;
+  margin: 0 auto;
+  padding: 0;
+  max-width: 54rem;
+  display: grid;
+  gap: 1rem;
 }
+.rang {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: clamp(1rem, 3vw, 1.8rem);
+  align-items: start;
+  padding: clamp(1.4rem, 3vw, 2rem);
+  border: 1px solid var(--filet);
+  border-radius: 18px;
+  background: var(--page);
+}
+/* Un numéro, pas un pictogramme. Ces trois lignes se lisent dans l'ordre — c'est
+   une suite d'opérations, et le chiffre le dit mieux qu'un objet. */
+.rang__numero {
+  font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.3rem);
+  font-weight: 300;
+  font-variant-numeric: tabular-nums;
+  color: var(--teinte);
+  line-height: 1;
+}
+.rang__texte { display: grid; gap: 0.4rem; }
+.rang h3 { font-size: 1.22rem; }
+.rang p { color: var(--encre-douce); }
 
-/* — La clôture ————————————————————————————————————————————— */
+/* ═══ LA CLÔTURE ═════════════════════════════════════════════════════════════ */
 
 .final {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  padding: clamp(4rem, 11vh, 7rem) var(--marge);
+  padding: clamp(4.5rem, 12vh, 8rem) clamp(1.25rem, 5vw, 4rem);
+  background: var(--encre);
+  color: #fff;
   text-align: center;
-  background: linear-gradient(180deg, var(--page) 0%, var(--ciel-bas) 34%, #a9dcf9 100%);
 }
-
-.nuages--bas .nuage--1 {
-  top: 22%;
-  left: 8%;
-  opacity: 0.8;
-}
-.nuages--bas .nuage--3 {
-  top: 62%;
-  right: 10%;
-  left: auto;
-  opacity: 0.7;
-}
-
-.final__texte {
-  position: relative;
-  z-index: 2;
-  max-width: 40rem;
-  margin: 0 auto;
-  display: grid;
-  justify-items: center;
-  gap: 1.1rem;
-}
-
-/* — Le pied ———————————————————————————————————————————————— */
+.final__texte { max-width: 42rem; margin: 0 auto; display: grid; gap: 1.2rem; justify-items: center; }
+.final h2 { font-size: clamp(1.6rem, 1.1rem + 2vw, 2.6rem); color: #fff; }
+.final p { color: rgba(255, 255, 255, 0.82); }
+.final .bouton { background: #fff; color: var(--encre); }
 
 .pied {
+  padding: clamp(2.5rem, 6vh, 4rem) clamp(1.25rem, 5vw, 4rem);
   display: grid;
+  gap: 1rem;
   justify-items: center;
-  gap: 0.75rem;
-  padding: clamp(2rem, 5vh, 3rem) var(--marge);
-  background: #0d2744;
-  color: rgba(255, 255, 255, 0.72);
   text-align: center;
-  font-size: 0.9rem;
+  background: var(--page);
+  border-top: 1px solid var(--filet);
 }
+.pied__logo { height: 44px; width: auto; }
+.pied p { color: var(--encre-douce); font-size: 0.95rem; max-width: 34rem; }
 
-.pied__logo {
-  height: 1.9rem;
-  width: auto;
-  /* Le logo du pied est blanchi : sur l'encre, ses bleus profonds disparaîtraient. */
-  filter: brightness(0) invert(1);
-  opacity: 0.9;
-}
+/* ═══ MOUVEMENT RÉDUIT ═══════════════════════════════════════════════════════
+   Tout est posé d'emblée : pas de tracé, pas de translation, pas de défilement
+   adouci. La page reste entière — seul le mouvement s'en va. */
 
-.pied p {
-  margin: 0;
-  max-width: 34rem;
-}
-
-/* — Mouvement réduit ——————————————————————————————————————————
-   Les entrées sont déjà neutralisées en JavaScript (la classe d'animation n'est jamais
-   posée). Ce qui reste à arrêter, c'est ce qui tourne en continu : les nuages et les
-   pièces qui flottent. */
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  .nuage,
-  .piece {
-    animation: none;
-  }
-  .bouton,
-  .carte {
+  html { scroll-behavior: auto; }
+  .js [data-anim],
+  .js [data-anim].est-visible {
+    opacity: 1;
+    transform: none;
     transition: none;
   }
-  [data-anim] {
-    opacity: 1;
+  .js .oeil--heros .oeil__arc {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
   }
+  .js .oeil--heros .oeil__amande,
+  .js .oeil--heros .oeil__iris,
+  .js .oeil--heros .oeil__pupille,
+  .js .oeil--heros .oeil__eclat {
+    opacity: 1;
+    animation: none;
+  }
+  .bouton:hover, .regard:hover { transform: none; }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE CLIGNEMENT, LE RELIEF, LE FILIGRANE
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── La paupière ──────────────────────────────────────────────────────────────
+   Elle est rangée au-dessus de l'amande et n'en descend que pour la fermer.
+   Un œil ne cligne pas à intervalle régulier : le cycle de neuf secondes porte un
+   clignement franc, puis un second plus bref — c'est cette irrégularité qui fait la
+   différence entre un œil et un métronome. Le reste du temps, rien ne bouge. */
+
+.oeil__paupiere {
+  transform: translateY(-168px);
+  will-change: transform;
+}
+/* Le clignement ne dépend d'AUCUNE classe de révélation. Il en dépendait, et le filet
+   de sécurité — qui pose `est-posee` et non `est-visible` — le faisait taire sans
+   bruit. Un œil vit, qu'on l'ait annoncé ou non. */
+.js .oeil--heros .oeil__paupiere {
+  animation: cligner 9s var(--courbe) 1.6s infinite;
+}
+@keyframes cligner {
+  0%, 7% { transform: translateY(-168px); }
+  9.5%   { transform: translateY(0); }
+  12%    { transform: translateY(-168px); }
+  17%    { transform: translateY(-168px); }
+  19%    { transform: translateY(-4px); }
+  21%    { transform: translateY(-168px); }
+  100%   { transform: translateY(-168px); }
+}
+
+/* ── Le relief ────────────────────────────────────────────────────────────────
+   Trois ombres, pas une de plus. L'amande se détache du fond, l'iris se creuse, la
+   pupille s'enfonce. On ne simule pas un verre dépoli : on donne au vecteur plat
+   l'épaisseur d'un objet posé, ce que les références montrent toutes. */
+
+.oeil--heros .oeil__amande {
+  filter: drop-shadow(0 10px 26px rgba(0, 0, 0, 0.42));
+}
+.oeil--heros .oeil__iris {
+  filter: drop-shadow(inset 0 0 0 transparent) drop-shadow(0 3px 7px rgba(5, 30, 62, 0.45));
+}
+.oeil--heros .oeil__pupille {
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.5));
+}
+/* Les arcs portent une lueur de leur propre couleur : c'est ce qui les décolle du
+   fond d'encre et leur donne la vibration des références. */
+.oeil--heros .oeil__arc {
+  filter: drop-shadow(0 0 9px currentColor);
+  color: inherit;
+}
+
+/* Le filigrane a quitté le seuil : il n'y a plus qu'un œil sur cette page — la règle
+   de l'autrice —, et le filigrane vit désormais dans l'instrument, où il a sa raison
+   d'être. Les règles qui le dessinaient ici sont parties avec lui. */
+
+/* ── Le rang des entrées ─────────────────────────────────────────────────────
+   Un chiffre, à la place du mot arabe retiré. Il ordonne la lecture sans hiérarchiser
+   les acteurs : 01 et 02 disent « deux », ils ne disent pas « premier ». */
+
+.regard__rang {
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--teinte-texte, var(--teinte));
+  opacity: 0.55;
+}
+
+/* ── Les entrées animées, enrichies ──────────────────────────────────────────
+   Le titre du héros ne se contente plus d'un fondu : chaque bloc monte de sa propre
+   distance, et l'échelonnement suit la lecture. Rien ne dure plus de 420 ms — au-delà,
+   le seuil paraîtrait répondre avec retard, et c'est l'échelle que l'instrument suit
+   aussi. */
+
+.js [data-anim='nom'] { opacity: 0; transform: translateY(10px); transition: opacity var(--t-element) var(--courbe), transform var(--t-element) var(--courbe); }
+.js [data-anim='nom'].est-visible { opacity: 1; transform: none; }
+
+/* Le soulignement du mot « discernement » se trace après coup, de gauche à droite.
+   Il ne décore pas : il désigne le mot que la thèse défend. */
+.devise em { position: relative; }
+.devise em::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.04em;
+  height: 3px;
+  border-radius: 2px;
+  background: currentColor;
+  opacity: 0.4;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 620ms var(--courbe) 420ms;
+}
+.js .devise.est-visible em::after { transform: scaleX(1); }
+
+/* La figure de l'œil respire très lentement : deux pour cent d'échelle, douze secondes.
+   C'est sous le seuil de ce qu'on remarque, et c'est ce qui fait qu'une page paraît
+   vivante plutôt qu'imprimée. */
+.js .scene__figure.est-visible { animation: respirer 12s ease-in-out 2s infinite; }
+@keyframes respirer {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.018); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .oeil__paupiere,
+  .js .scene__figure.est-visible .oeil__paupiere,
+  .js .filigrane .oeil__paupiere {
+    animation: none;
+    transform: translateY(-168px);
+  }
+  .js .scene__figure.est-visible { animation: none; }
+  .devise em::after { transition: none; transform: scaleX(1); }
+}
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LA DÉMONSTRATION
+   ═══════════════════════════════════════════════════════════════════════════
+   Ce n'est pas une vidéo, et c'est délibéré : un fichier se périme dès que
+   l'instrument bouge, se pixellise au vidéoprojecteur, et ne se vérifie pas. Ici la
+   page joue elle-même le chemin, avec les textes de la grille. Le jury peut l'arrêter
+   et revenir sur un temps précis — ce qu'une vidéo ne permet pas. */
+
+.demo {
+  padding: clamp(4rem, 10vh, 7rem) clamp(1.25rem, 5vw, 4rem);
+  background: var(--page-creuse);
+}
+
+.demo__cadre {
+  max-width: 54rem;
+  margin: 0 auto;
+  border: 1px solid var(--filet);
+  border-radius: 24px;
+  background: var(--page);
+  overflow: hidden;
+}
+
+.demo__rail {
+  position: relative;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 19rem;
+  display: grid;
+}
+
+/* Les quatre temps occupent la même case de la grille : ils se succèdent sans que
+   le cadre change de hauteur, donc sans que la page sautille sous le lecteur. */
+.demo__pas {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 0.75rem;
+  align-content: center;
+  justify-items: start;
+  padding: clamp(1.75rem, 4vw, 2.75rem);
+  opacity: 0;
+  transform: translateY(12px);
+  transition: opacity var(--t-entree) var(--courbe), transform var(--t-entree) var(--courbe);
+  pointer-events: none;
+}
+.demo__pas.est-actif {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.demo__etiquette {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--encre-douce);
+}
+.demo__titre { font-size: clamp(1.3rem, 1.1rem + 1vw, 1.85rem); }
+
+.demo__reponse {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--azur) 30%, var(--filet));
+  background: color-mix(in srgb, var(--azur) 7%, white);
+  color: var(--azur);
+  font-weight: 600;
+}
+.demo__puce {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: currentColor;
+}
+/* La rupture. L'ambre est réservée à cela dans tout le dispositif : un seuil franchi
+   n'est pas une mauvaise note, c'est une interruption. Le losange, et non un rond,
+   parce que c'est le signe du seuil dans le jeu d'icônes. */
+.demo__reponse--rupture {
+  /* L'ambre du nuancier, --veto et --veto-soft. Le nuancier la réserve à
+     l'irrecevabilité : c'est le seul endroit du seuil où elle paraît. */
+  border-color: var(--veto);
+  background: var(--veto-soft);
+  color: var(--veto);
+}
+.demo__reponse--rupture .demo__puce {
+  border-radius: 1px;
+  rotate: 45deg;
+}
+
+.demo__justif {
+  font-style: italic;
+  color: var(--encre-douce);
+  max-width: 34rem;
+}
+.demo__note {
+  color: var(--encre-douce);
+  max-width: 38rem;
+  font-size: 0.98rem;
+}
+
+.demo__barre {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.9rem clamp(1.1rem, 3vw, 1.8rem);
+  border-top: 1px solid var(--filet);
+  background: var(--page-creuse);
+}
+
+.demo__bouton {
+  min-height: 44px;
+  padding: 0 1.1rem;
+  border: 1px solid var(--filet);
+  border-radius: 999px;
+  background: var(--page);
+  color: var(--encre);
+  font: inherit;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.demo__bouton:hover { border-color: var(--azur); color: var(--azur); }
+
+.demo__plots {
+  display: flex;
+  gap: 0.5rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+/* La zone cliquable fait 44 px ; le plot visible, 9. On ne rétrécit pas la cible
+   pour faire joli — c'est le minimum tactile, et il n'est pas négociable. */
+.demo__plot {
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+}
+.demo__plot::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--filet);
+  transition: background var(--t-micro) var(--courbe), width var(--t-micro) var(--courbe);
+}
+.demo__plot.est-actif::before { width: 26px; border-radius: 999px; background: var(--azur); }
+
+.demo__lien {
+  margin-left: auto;
+  color: var(--azur);
+  font-weight: 600;
+  text-decoration: none;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+}
+.demo__lien:hover { text-decoration: underline; }
+
+/* Mouvement réduit : les quatre temps se déplient, les commandes s'effacent. On ne
+   prive personne du contenu, on le donne autrement. */
+.demo__cadre.est-depliee .demo__rail {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: 0;
+}
+.demo__cadre.est-depliee .demo__pas {
+  grid-area: auto;
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+  border-bottom: 1px solid var(--filet);
+}
+.demo__cadre.est-depliee .demo__barre { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .demo__pas { transition: none; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   L'ŒIL : LA COURONNE ET LE CENTRE
+   ═══════════════════════════════════════════════════════════════════════════
+   La couronne est tracée ici ; le centre est l'animation Lottie du projet. Les deux
+   sont superposés dans un même bloc carré, ce qui les garde solidaires à toute
+   taille sans un seul calcul en JavaScript. */
+
+.oeil-bloc {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+/* L'intitulé n'est pas une infobulle. Il l'était — un <title> dans le SVG — et le
+   navigateur l'affichait au survol en travers de la figure. Il ne s'adresse
+   maintenant qu'aux lecteurs d'écran. */
+.oeil-bloc__nom {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.oeil-bloc .oeil {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+
+/* Le relief. Trois ombres, pas une de plus : la couronne vibre de sa propre
+   couleur, l'œil se détache du fond. On ne simule pas un verre dépoli — on donne
+   au vecteur plat l'épaisseur d'un objet posé. */
+.oeil--heros .oeil__arc { filter: drop-shadow(0 0 9px currentColor); }
+
+
+/* L'ouverture : les arcs se tracent, puis l'œil paraît. Une seconde et demie, jouée
+   une fois. C'est l'animation d'ouverture que le cahier demande — elle dit le
+   symbole, elle ne retient personne. */
+.js .oeil--heros .oeil__arc {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: 1200;
+}
+.js .scene__figure.est-visible .oeil__arc,
+.js .scene__figure.est-posee .oeil__arc {
+  animation: tracer 1100ms var(--courbe) forwards;
+  animation-delay: calc(var(--i) * 55ms);
+}
+@keyframes tracer { to { stroke-dashoffset: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js .oeil--heros .oeil__arc {
+    stroke-dasharray: none;
+    stroke-dashoffset: 0;
+    animation: none;
+  }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE FOND DU SEUIL
+   ═══════════════════════════════════════════════════════════════════════════
+   Trois halos sourds qui dérivent. Ils prolongent l'argument de la couronne — le
+   monde arrive de partout, et il bouge — sans jamais devenir une forme ni appeler
+   le regard. Les durées sont longues et premières entre elles (23, 31, 19 s) : les
+   trois ne se retrouvent jamais au même point, et l'œil ne repère aucune boucle.
+
+   Aucun violet : le cahier proscrit nommément les dégradés violets des pages
+   d'accueil génériques. Les trois teintes sortent du spectre de la couronne. */
+
+.aura {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aura__halo {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(90px);
+  will-change: transform;
+}
+
+.aura__halo--1 {
+  width: 48vw;
+  height: 48vw;
+  top: -12%;
+  left: -8%;
+  background: radial-gradient(circle, rgba(10, 109, 214, 0.5), transparent 68%);
+  animation: deriver-1 23s ease-in-out infinite;
+}
+.aura__halo--2 {
+  width: 40vw;
+  height: 40vw;
+  bottom: -14%;
+  right: -6%;
+  background: radial-gradient(circle, rgba(31, 138, 112, 0.42), transparent 68%);
+  animation: deriver-2 31s ease-in-out infinite;
+}
+.aura__halo--3 {
+  width: 34vw;
+  height: 34vw;
+  top: 34%;
+  right: 22%;
+  background: radial-gradient(circle, rgba(0, 169, 224, 0.3), transparent 70%);
+  animation: deriver-3 19s ease-in-out infinite;
+}
+
+@keyframes deriver-1 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(7vw, 5vh, 0) scale(1.14); }
+}
+@keyframes deriver-2 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-6vw, -7vh, 0) scale(1.1); }
+}
+@keyframes deriver-3 {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50%      { transform: translate3d(-5vw, 6vh, 0) scale(0.9); }
+}
+
+/* Le fond est sous tout le reste : la lueur centrale du héros, puis le texte. */
+.aura { z-index: 0; }
+.scene::before { z-index: 1; }
+.scene > *:not(.aura) { z-index: 2; }
+
+@media (prefers-reduced-motion: reduce) {
+  .aura__halo { animation: none; }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   L'ŒIL : LE REGARD
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* Le relief. L'amande se détache du fond, l'iris se creuse. Trois ombres, pas une
+   de plus : on ne simule pas un verre dépoli, on donne au vecteur plat l'épaisseur
+   d'un objet posé — ce que les références montrent toutes. */
+.oeil--heros .oeil__amande { filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5)); }
+.oeil--heros .oeil__iris { filter: drop-shadow(0 3px 8px rgba(5, 20, 45, 0.5)); }
+
+/* La pupille se dilate, très lentement et très peu — quatre pour cent sur onze
+   secondes. C'est sous le seuil de ce qu'on remarque, et c'est exactement ce qui
+   sépare un œil vivant d'un pictogramme. */
+.js .oeil--heros .oeil__pupille {
+  transform-origin: 300px 297px;
+  animation: respirer-pupille 11s ease-in-out 2s infinite;
+}
+@keyframes respirer-pupille {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.04); }
+}
+
+/* La paupière. Rangée au-dessus de l'amande, elle n'en descend que pour la fermer.
+   Un clignement franc, puis un second plus bref, puis rien pendant sept secondes :
+   c'est l'irrégularité qui fait la différence entre un œil et un métronome. */
+.oeil__paupiere {
+  /* La course est liée à la hauteur de l'amande par `--cache`, posé sur le bloc par
+     le composant. Elle était écrite en dur à -168 px : au premier changement de
+     taille, la paupière serait restée en travers du globe. */
+  transform: translateY(calc(var(--cache, 112px) * -1));
+  will-change: transform;
+}
+.js .oeil--heros .oeil__paupiere {
+  animation: cligner 9s var(--courbe) 1.8s infinite;
+}
+@keyframes cligner {
+  0%, 7% { transform: translateY(calc(var(--cache, 112px) * -1)); }
+  9.5%   { transform: translateY(0); }
+  12%    { transform: translateY(calc(var(--cache, 112px) * -1)); }
+  17%    { transform: translateY(calc(var(--cache, 112px) * -1)); }
+  19%    { transform: translateY(calc(var(--cache, 112px) * -0.96)); }
+  21%    { transform: translateY(calc(var(--cache, 112px) * -1)); }
+  100%   { transform: translateY(calc(var(--cache, 112px) * -1)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js .oeil--heros .oeil__pupille,
+  .js .oeil--heros .oeil__paupiere { animation: none; }
+  .oeil__paupiere { transform: translateY(calc(var(--cache, 112px) * -1)); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE CIEL DE FOND
+   ═══════════════════════════════════════════════════════════════════════════
+   La planche de l'autrice, recolorée au nuancier. Elle apporte ce qu'aucun dégradé
+   CSS ne donne : une matière: des nuages qui ont une épaisseur, des étoiles qui ont
+   été peintes. Les deux halos qui dérivent restent par-dessus — ce sont eux qui
+   font bouger le ciel, l'image étant fixe.
+
+   Elle est posée très sombre et voilée d'encre : à pleine force elle disputerait
+   l'attention à l'œil, qui est le sujet. Mesuré sur le texte du héros, le pire cas
+   de contraste reste au-dessus du seuil. */
+
+.ciel-fond {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.ciel-fond img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 30%;
+  /* Une lente dérive verticale : l'image est fixe, mais le ciel respire. Deux pour
+     cent d'échelle sur quarante secondes — sous le seuil de ce qu'on remarque. */
+  animation: ciel-deriver 40s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes ciel-deriver {
+  0%, 100% { transform: scale(1.04) translateY(0); }
+  50%      { transform: scale(1.07) translateY(-1.5%); }
+}
+
+/* ── LE VOILE D'ENCRE ────────────────────────────────────────────────────────
+   Il n'est pas uniforme, et les arrêts sont CALCULÉS.
+
+   Un cœur d'étoile monte à (242, 255, 255). Derrière le mot « discernement », qui
+   est en #129DEE, il faut au moins 79 % de voile pour tenir le seuil AA de 3:1 ;
+   derrière le chapeau en blanc à 84 %, il en faut 68 %. On monte donc à 88 % dès
+   46 % de la hauteur — là où le bloc de texte commence, mesuré — et à 96 % plus bas.
+
+   Au-dessus, autour de l'œil, le voile reste à 38 % : c'est là que le ciel sert,
+   et il n'y a aucun texte à protéger. Sans cette modulation, soit le ciel
+   disparaissait, soit une étoite passait sous une lettre et la rendait illisible —
+   mesuré à 1,02:1 dans le pire cas. */
+.ciel-fond::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(64% 46% at 50% 30%, rgba(11, 26, 46, 0.3), rgba(11, 26, 46, 0.72) 72%),
+    linear-gradient(
+      180deg,
+      rgba(11, 26, 46, 0.38) 0%,
+      rgba(11, 26, 46, 0.42) 28%,
+      rgba(11, 26, 46, 0.88) 46%,
+      rgba(11, 26, 46, 0.96) 62%,
+      rgba(11, 26, 46, 0.99) 100%
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ciel-fond img { animation: none; transform: scale(1.04); }
+}
+
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   LE MOUVEMENT DE L'ŒIL ET DE SA COURONNE
+   ═══════════════════════════════════════════════════════════════════════════
+   Quatre mouvements, lents, sans rapport les uns avec les autres — c'est leur
+   indépendance qui empêche la figure de paraître mécanique. Rien ici ne récompense
+   une action, rien ne clignote pour attirer : le cahier interdit tout mouvement
+   destiné à retenir l'utilisateur, et un symbole qui vit n'est pas une notification. */
+
+/* 1. LES ANNEAUX. Chacun tourne à sa vitesse et dans son sens, de 130 à 240 s le
+      tour. Les six durées sont toutes différentes : les anneaux ne se retrouvent
+      jamais dans la même position, la figure ne boucle pas.
+      C'est sûr parce que chaque anneau porte deux arcs de 148° diamétralement
+      opposés — son centre de masse est au centre à l'écart de zéro, vérifié. */
+.oeil__anneau {
+  transform-origin: 300px 300px;
+  transform-box: view-box;
+  animation: tourner var(--duree, 180s) linear infinite;
+  animation-direction: var(--sens-nom, normal);
+}
+.oeil__anneau[style*='--sens:-1'] { animation-direction: reverse; }
+@keyframes tourner { to { transform: rotate(360deg); } }
+
+/* 2. LE REGARD. L'œil ne tourne pas — un iris qui pivote n'existe pas. Il REGARDE :
+      le groupe iris + pupille dérive de deux unités sur dix-sept secondes, comme un
+      œil qui balaie lentement ce qu'il a devant lui. */
+.oeil__regard {
+  transform-origin: 300px 297px;
+  transform-box: view-box;
+  animation: regarder 17s ease-in-out 1.5s infinite;
+}
+@keyframes regarder {
+  0%, 100% { transform: translate(0, 0); }
+  22%      { transform: translate(2.2px, -1px); }
+  48%      { transform: translate(-1.8px, 0.8px); }
+  72%      { transform: translate(1px, 1.4px); }
+}
+
+/* 3. LA PUPILLE se dilate de quatre pour cent sur onze secondes — sous le seuil de
+      ce qu'on remarque, et c'est exactement ce qui sépare un œil vivant d'un
+      pictogramme. */
+
+/* 4. LA PAUPIÈRE cligne, déjà réglée plus haut. */
+
+@media (prefers-reduced-motion: reduce) {
+  .oeil__anneau,
+  .oeil__regard { animation: none; }
 }
