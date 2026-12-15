@@ -480,6 +480,12 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   valeur={axes[p.axe.id]}
                   pieces={{
                     titre: contenu.titre,
+                    type: contenu.type,
+                    // Le modèle est textuel : il ne voit pas l'image. Ce qu'il reçoit du
+                    // visuel, c'est la DESCRIPTION qu'en donne l'analyste — celle-là même
+                    // qu'elle a saisie au recueil. La distinction compte : ce n'est pas le
+                    // modèle qui regarde, c'est elle, et il travaille sur son compte rendu.
+                    descriptionVisuel: contenu.description,
                     texte: contenu.texte ?? contenu.description,
                     contexte: contenu.contexte,
                     marque: partenariat.marque?.nom,

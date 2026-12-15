@@ -90,6 +90,7 @@ export default async (requete) => {
 
   const contenu = [
     pieces.titre && `Titre : ${pieces.titre}`,
+    pieces.type && `Nature de la pièce : ${pieces.type}`,
     pieces.texte && `Texte de la publication :\n${pieces.texte}`,
     pieces.contexte && `Contexte du partenariat : ${pieces.contexte}`,
     pieces.marque && `Marque : ${pieces.marque}`,
