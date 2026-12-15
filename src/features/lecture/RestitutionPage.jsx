@@ -8,6 +8,8 @@ import { entree, useMoinsDeMouvement } from '../../lib/mouvement.js'
 import { useVisuel } from '../../lib/useVisuel.js'
 import { useWorkspace } from '../workspace/WorkspaceLayout.jsx'
 import { SEUILS_RUPTURE, QUESTIONS, TONS, libelles, tonPosition, restitution } from './lecture.js'
+import { BadgeStatut, SourceAvis } from './ComparaisonIA.jsx'
+import { comparer } from './comparaison.js'
 
 const date = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -20,7 +22,24 @@ function Titre({ children, aide }) {
   )
 }
 
-function CarteQuestion({ axe, x, index, reco, onReco }) {
+/** L'avis du modèle sous la réponse de l'analyste : qui a dit quoi doit se lire d'un coup d'œil. */
+function AvisIA({ l }) {
+  if (!l?.avis) return null
+  return (
+    <div className="flex flex-col gap-1 rounded-2xl bg-primary-soft p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="text-sm font-semibold text-foreground">Avis de l’IA</span>
+        <BadgeStatut statut={l.statut} />
+      </div>
+      <p className="text-[15px] font-semibold text-primary-ink">{l.avis.nom}</p>
+      {l.avis.raison && <p className="text-sm leading-relaxed text-foreground/75">{l.avis.raison}</p>}
+      {l.statut === 'ecart' && l.decision === 'gardee' && <p className="text-xs text-muted-foreground">L’analyste a gardé sa réponse.</p>}
+      {l.initiale && <p className="text-xs text-muted-foreground">Réponse changée après cet avis. Première réponse : {l.initiale}.</p>}
+    </div>
+  )
+}
+
+function CarteQuestion({ axe, x, index, reco, onReco, comparaison }) {
   const moins = useMoinsDeMouvement()
   const q = QUESTIONS[axe.id]
   const ton = TONS[tonPosition(x.position)]
@@ -46,6 +65,7 @@ function CarteQuestion({ axe, x, index, reco, onReco }) {
             <p className="text-sm text-muted-foreground">Ambiance : {x.climatCollectif.map((c) => LIBELLES_CLIMAT[c]).join(', ')}</p>
           )}
         </div>
+        <AvisIA l={comparaison} />
         <label className="mt-auto flex flex-col gap-1.5 rounded-2xl bg-[#f4f6f9] p-4">
           <span className="text-sm font-semibold text-foreground">À changer</span>
           <Textarea
@@ -61,7 +81,7 @@ function CarteQuestion({ axe, x, index, reco, onReco }) {
   )
 }
 
-function CarteLigne({ s, index }) {
+function CarteLigne({ s, index, comparaison }) {
   const moins = useMoinsDeMouvement()
   const l = SEUILS_RUPTURE[s.seuilId]
   const ton = TONS[s.franchi ? 'veto' : 'neutre']
@@ -74,6 +94,7 @@ function CarteLigne({ s, index }) {
           <span className={cn('rounded-full px-3 py-1 text-sm font-semibold text-white', ton.plein)}>{s.franchi ? 'Oui, franchie' : 'Non'}</span>
         </div>
         {s.justification && <p className="text-sm leading-relaxed text-foreground/70">{s.justification}</p>}
+        <AvisIA l={comparaison} />
       </div>
     </motion.li>
   )
@@ -99,6 +120,8 @@ export function RestitutionPage() {
     })
   const autres = evaluations.evaluations.filter((e) => e.contenuId === cid && e.id !== ev.id)
   const complet = ev.recevable && ev.axes
+  const lignes = comparer(ev)
+  const comparaison = (id) => lignes.find((l) => l.id === id)
 
   return (
     <div className="flex flex-col gap-10">
@@ -172,7 +195,7 @@ export function RestitutionPage() {
           <div className="grid gap-4 lg:grid-cols-3">
             {AXES.map((a, i) => {
               const x = ev.axes.find((e) => e.axeId === a.id)
-              return x && <CarteQuestion key={a.id} axe={a} x={x} index={i} reco={texteReco(a.id)} onReco={(t) => changerReco(a.id, t)} />
+              return x && <CarteQuestion key={a.id} axe={a} x={x} index={i} reco={texteReco(a.id)} onReco={(t) => changerReco(a.id, t)} comparaison={comparaison(a.id)} />
             })}
           </div>
         </section>
@@ -184,7 +207,7 @@ export function RestitutionPage() {
         </Titre>
         <ul className="grid gap-4 md:grid-cols-2">
           {ev.seuils.map((s, i) => (
-            <CarteLigne key={s.seuilId} s={s} index={i} />
+            <CarteLigne key={s.seuilId} s={s} index={i} comparaison={comparaison(s.seuilId)} />
           ))}
         </ul>
       </section>
@@ -194,6 +217,18 @@ export function RestitutionPage() {
           <Titre>Lecture d’ensemble</Titre>
           <p className="rounded-[28px] bg-[#f4f6f9] p-6 text-[15px] leading-relaxed text-foreground/80">{ev.syntheseCoherence}</p>
         </section>
+      )}
+
+      {/* Le lecteur doit savoir si un modèle a été consulté, et lequel. */}
+      {ev.avisIA ? (
+        <div className="flex flex-col gap-1">
+          <p className="text-sm text-muted-foreground">
+            L’analyste a répondu avant l’IA, qui a lu le contenu sans voir ses réponses. Les réponses qui comptent sont celles de l’analyste.
+          </p>
+          <SourceAvis avis={ev.avisIA} />
+        </div>
+      ) : (
+        !lignes.some((l) => l.avis) && <p className="text-sm text-muted-foreground">Aucun avis de l’IA n’est enregistré avec cette lecture.</p>
       )}
 
       <p className="text-sm text-muted-foreground">{cadrageAdresse(section, ev.recevable)}</p>

@@ -6,13 +6,14 @@ import { AXES, SEUILS, GRILLE_VERSION } from '../../src/domaine/grille.js'
 //
 // Ce que fait cette fonction, et surtout ce qu'elle ne fait pas.
 //
-// Elle applique la grille à un contenu et en rapporte deux choses par axe : un
+// Elle applique la grille à un contenu et en rapporte deux choses par question : un
 // RELEVÉ — ce qui est observable, les indices de la grille présents ou absents —
 // et une POSITION PROPOSÉE avec sa raison.
 //
-// Elle ne décide rien. L'analyste doit accepter ou refuser chaque proposition
-// par un geste explicite, et sa propre justification reste obligatoire : le
-// modèle ne la pré-remplit jamais. C'est la condition pour que le dispositif
+// Elle ne décide rien. Elle est appelée une seule fois, APRÈS que l'analyste a répondu à
+// toutes les questions, et ne reçoit jamais ses réponses : les deux lectures restent
+// indépendantes, et c'est leur comparaison qui a du sens. La justification de l'analyste
+// reste obligatoire : le modèle ne la pré-remplit jamais. C'est la condition pour que le dispositif
 // reste ce que la thèse soutient — un instrument qui soutient le discernement,
 // et non un automate qui le remplace.
 //
@@ -117,6 +118,39 @@ function nettoyer(o) {
   return o
 }
 
+const texte = (v) => (typeof v === 'string' ? v.trim() : '')
+const liste = (v) => (Array.isArray(v) ? v.map(texte).filter(Boolean) : [])
+
+// La réponse ramenée à ce que l'interface sait lire : les questions de la grille, et elles
+// seules, chacune avec du texte et une valeur admise. Une position hors de l'échelle 0–4,
+// ou un seuil ni vrai ni faux, vaut « non déterminé ». Une question que le modèle a omise
+// reste absente : l'interface dit alors qu'il n'a pas répondu, ce qui n'est pas la même
+// chose que de ne pas trancher.
+function normaliser(o) {
+  const trouver = (entrees, cle, id) => (Array.isArray(entrees) ? entrees.find((e) => e?.[cle] === id) : undefined)
+  return {
+    seuils: SEUILS.flatMap(({ id }) => {
+      const e = trouver(o?.seuils, 'seuilId', id)
+      if (!e) return []
+      const franchiPropose = typeof e.franchiPropose === 'boolean' ? e.franchiPropose : null
+      return [{ seuilId: id, franchiPropose, releve: texte(e.releve), raison: texte(e.raison) }]
+    }),
+    axes: AXES.flatMap(({ id }) => {
+      const e = trouver(o?.axes, 'axeId', id)
+      if (!e) return []
+      return [{
+        axeId: id,
+        positionProposee: [0, 1, 2, 3, 4].includes(e.positionProposee) ? e.positionProposee : null,
+        releve: texte(e.releve),
+        raison: texte(e.raison),
+        indicesVus: liste(e.indicesVus),
+        indicesAbsents: liste(e.indicesAbsents),
+      }]
+    }),
+    manques: liste(o?.manques),
+  }
+}
+
 /** Interroge un fournisseur. Rend `{ releve }`, ou `{ motif, detail }` s'il n'a rien donné. */
 async function interroger(service, contenu, image) {
   const demande = image
@@ -152,14 +186,8 @@ async function interroger(service, contenu, image) {
     }
 
     const brut = await reponse.json()
-    const releve = nettoyer(JSON.parse(brut.choices?.[0]?.message?.content ?? ''))
-    if (!Array.isArray(releve?.axes)) return { motif: `Réponse de ${service.nom} incomplète.` }
-
-    // Une position hors de l'échelle 0–4 n'existe pas dans la grille : elle vaut « non
-    // déterminée », plutôt qu'une valeur que l'interface ne saurait pas nommer.
-    releve.axes = releve.axes
-      .filter((a) => a && typeof a === 'object')
-      .map((a) => ([0, 1, 2, 3, 4].includes(a.positionProposee) ? a : { ...a, positionProposee: null }))
+    const releve = normaliser(nettoyer(JSON.parse(brut.choices?.[0]?.message?.content ?? '')))
+    if (releve.axes.length === 0) return { motif: `Réponse de ${service.nom} incomplète.` }
     return { releve }
   } catch (e) {
     if (e?.name === 'TimeoutError') return { motif: `${service.nom} met trop de temps à répondre.` }

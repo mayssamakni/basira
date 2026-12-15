@@ -1,7 +1,8 @@
 import { CaretLeft, CaretRight, CheckCircle, Image, PencilSimple, ShieldCheck, X } from '../../components/icons.jsx'
-import { ReleveAssiste } from './ReleveAssiste.jsx'
+import { ComparaisonIA } from './ComparaisonIA.jsx'
+import { comparer, demanderAvis } from './comparaison.js'
 import { AnimatePresence, motion } from 'motion/react'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import {
   AXE_AVEC_INDETERMINABLE, AXES, Button, CLIMATS, DEFINITION_INDETERMINABLE, GRILLE_VERSION, Input, SEUILS, Textarea, cn, ecrireAnalyste,
   lireAnalyste,
@@ -149,14 +150,29 @@ function Echelle({ axe, valeur, onChoisir }) {
   )
 }
 
-function Raison({ id, value, onChange, placeholder }) {
+function Raison({ id, value, onChange, placeholder, aReecrire }) {
   return (
     <div className="flex flex-col gap-1.5">
       <label htmlFor={id} className="text-sm font-semibold text-foreground">
         Pourquoi ? <span className="font-normal text-muted-foreground">En une ou deux phrases.</span>
       </label>
       <Textarea id={id} rows={2} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder} />
+      {aReecrire && (
+        <p role="status" className="text-sm text-primary-ink">
+          Vous avez changé de réponse après l’avis de l’IA : réécrivez votre raison, l’ancienne défendait l’autre choix.
+        </p>
+      )}
     </div>
+  )
+}
+
+/** L'avis du modèle, rappelé sur la question quand on y revient depuis la comparaison. */
+function RappelAvis({ ligne }) {
+  if (!ligne?.avis) return null
+  return (
+    <p className="rounded-2xl bg-primary-soft p-4 text-sm text-foreground/75">
+      <span className="font-semibold text-primary-ink">Avis de l’IA : {ligne.avis.nom}.</span> {ligne.avis.raison}
+    </p>
   )
 }
 
@@ -211,6 +227,20 @@ function initialAxes(ev) {
   )
 }
 
+// L'avis déjà enregistré avec une lecture qu'on reprend, et les réponses qui l'ont précédé.
+function initialIA(ev) {
+  const avis = ev?.avisIA
+  if (!avis) return { etat: 'repos', motif: '', avis: null, initiales: {}, gardees: {} }
+  const entrees = [...avis.seuils.map((x) => [x.seuilId, x]), ...(avis.axes ?? []).map((x) => [x.axeId, x])]
+  return {
+    etat: 'fait',
+    motif: '',
+    avis,
+    initiales: Object.fromEntries(entrees.map(([id, x]) => [id, x.reponseInitiale])),
+    gardees: Object.fromEntries(entrees.map(([id, x]) => [id, x.decision === 'gardee'])),
+  }
+}
+
 export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evaluationInitiale, contestation = false, onEnregistrer, onAnnuler }) {
   const visuel = useVisuel(contenu.id)
   const reprise = evaluationInitiale !== undefined
@@ -224,23 +254,82 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
   const [synthese, setSynthese] = useState(evaluationInitiale?.syntheseCoherence ?? '')
   const [analyste, setAnalyste] = useState(() => evaluationInitiale?.analyste ?? lireAnalyste())
   const [precisions, setPrecisions] = useState(false)
+  const [ia, setIa] = useState(() => initialIA(evaluationInitiale))
 
   const irrecevable = SEUILS.some((s) => seuils[s.id].franchi === true)
   const pages = [
     { id: 'contenu', nom: 'Le contenu' },
     ...SEUILS.map((s) => ({ id: `seuil-${s.id}`, nom: s.nom, seuil: s })),
     ...(irrecevable ? [] : AXES.map((a) => ({ id: `axe-${a.id}`, nom: a.nom, axe: a }))),
+    { id: 'ia', nom: 'Avis de l’IA', suite: 'l’avis de l’IA' },
     { id: 'fin', nom: 'Enregistrer' },
   ]
+  const pageIA = pages.length - 2
   const p = pages[Math.min(page, pages.length - 1)]
 
+  // Les réponses posées à cet instant, par question. Celles qui précèdent l'avis de l'IA
+  // sont gardées : c'est ce qui permet de dire plus tard si l'avis a fait changer d'idée.
+  const reponses = {}
+  for (const s of SEUILS) {
+    const x = seuils[s.id]
+    if (x.franchi !== null) reponses[s.id] = { valeur: x.franchi, raison: x.justification.trim() }
+  }
+  for (const a of AXES) {
+    const x = axes[a.id]
+    if (x.position !== null || x.indetermine) reponses[a.id] = { valeur: x.indetermine ? null : x.position, raison: x.justification.trim() }
+  }
+  const reponsesActuelles = useRef(reponses)
+  reponsesActuelles.current = reponses
+
+  const modifiee = (id) => {
+    const avant = ia.avis && ia.initiales[id]
+    return Boolean(avant && reponses[id]) && reponses[id].valeur !== avant.valeur
+  }
+  // Une réponse changée après l'avis de l'IA ne peut pas garder le motif de l'ancienne.
+  const raisonAReecrire = (id) => modifiee(id) && reponses[id].raison === ia.initiales[id].raison
+
+  const tracer = (id) => ({
+    reponseInitiale: ia.initiales[id] ?? reponses[id],
+    decision: modifiee(id) ? 'modifiee' : ia.gardees[id] ? 'gardee' : undefined,
+  })
+
+  const dossier = {
+    versionGrille: GRILLE_VERSION,
+    partenariatId: partenariat.id,
+    contenuId: contenu.id,
+    modalite,
+    analyste: analyste.trim() || undefined,
+    seuils: SEUILS.map((s) => ({ seuilId: s.id, franchi: seuils[s.id].franchi === true, justification: seuils[s.id].justification.trim() })),
+    recevable: !irrecevable,
+    ...(!irrecevable && {
+      axes: AXES.map((a) => {
+        const x = axes[a.id]
+        return {
+          axeId: a.id,
+          position: x.indetermine ? null : x.position,
+          justification: x.justification.trim(),
+          conceptsMobilises: x.conceptsMobilises.length ? x.conceptsMobilises : undefined,
+          climatCollectif: x.climatCollectif.length ? x.climatCollectif : undefined,
+        }
+      }),
+      syntheseCoherence: synthese.trim() || undefined,
+    }),
+    // L'avis du modèle accompagne la lecture, il ne la remplace pas : on garde ce qu'il a
+    // proposé ET ce que l'analyste en a fait. Un désaccord est une donnée de recherche.
+    avisIA: ia.avis
+      ? {
+          ...ia.avis,
+          seuils: ia.avis.seuils.map((x) => ({ ...x, ...tracer(x.seuilId) })),
+          axes: irrecevable ? undefined : ia.avis.axes?.map((x) => ({ ...x, ...tracer(x.axeId) })),
+        }
+      : undefined,
+  }
+  const lignes = comparer(dossier)
+
   const valide = (q) => {
-    if (q.seuil) return seuils[q.seuil.id].franchi !== null && seuils[q.seuil.id].justification.trim().length > 0
-    if (q.axe) {
-      const x = axes[q.axe.id]
-      return (x.position !== null || x.indetermine) && x.justification.trim().length > 0
-    }
-    return true
+    if (q.id === 'ia') return ia.etat !== 'encours' && !lignes.some((l) => l.aTrancher)
+    const id = q.seuil?.id ?? q.axe?.id
+    return !id || (Boolean(reponses[id]?.raison) && !raisonAReecrire(id))
   }
   const pret = pages.every(valide)
 
@@ -248,46 +337,37 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
     setSens(i > page ? 1 : -1)
     setPrecisions(false)
     setPage(i)
+    // Une question à laquelle on n'avait pas encore répondu quand l'avis est arrivé (les
+    // axes, après un seuil d'abord franchi) entre dans la comparaison avec sa réponse.
+    if (i === pageIA && ia.avis) setIa((e) => ({ ...e, initiales: { ...reponses, ...e.initiales } }))
+  }
+
+  const consulterIA = async () => {
+    setIa((e) => ({ ...e, etat: 'encours', motif: '' }))
+    const { avis, motif } = await demanderAvis({
+      titre: contenu.titre,
+      type: contenu.type,
+      // Le visuel part avec les pièces quand l'analyste en a déposé un. Seul un modèle qui
+      // voit l'image le reçoit (Gemini) ; avec un modèle textuel (Groq), la fonction
+      // serveur l'écarte et ne garde que la DESCRIPTION qu'en donne l'analyste. L'écran
+      // affiche lequel des deux cas a eu lieu.
+      image: visuel,
+      descriptionVisuel: contenu.description,
+      texte: contenu.texte ?? contenu.description,
+      contexte: contenu.contexte,
+      marque: partenariat.marque?.nom,
+      createur: partenariat.createur?.nom,
+    })
+    setIa((e) =>
+      avis
+        ? { etat: 'fait', motif: '', avis, gardees: {}, initiales: { ...reponsesActuelles.current, ...e.initiales } }
+        : { ...e, etat: e.avis ? 'fait' : 'indisponible', motif },
+    )
   }
 
   const enregistrer = (choix) => {
-    const nom = analyste.trim()
-    if (nom) ecrireAnalyste(nom)
-    const base = {
-      versionGrille: GRILLE_VERSION,
-      partenariatId: partenariat.id,
-      contenuId: contenu.id,
-      modalite,
-      analyste: nom || undefined,
-      seuils: SEUILS.map((s) => ({ seuilId: s.id, franchi: seuils[s.id].franchi === true, justification: seuils[s.id].justification.trim() })),
-    }
-    onEnregistrer(
-      irrecevable
-        ? { ...base, recevable: false }
-        : {
-            ...base,
-            recevable: true,
-            axes: AXES.map((a) => {
-              const x = axes[a.id]
-              return {
-                axeId: a.id,
-                position: x.indetermine ? null : x.position,
-                justification: x.justification.trim(),
-                // La trace du relevé assisté. Elle accompagne la décision, elle ne la
-                // remplace pas : on garde ce que le modèle a proposé ET ce que
-                // l'analyste en a fait. Un désaccord est une donnée de recherche.
-                releve:
-                  x.releveSuivi === undefined
-                    ? undefined
-                    : { suivi: x.releveSuivi, positionProposee: x.relevePropose ?? null, raison: x.releveRaison ?? '' },
-                conceptsMobilises: x.conceptsMobilises.length ? x.conceptsMobilises : undefined,
-                climatCollectif: x.climatCollectif.length ? x.climatCollectif : undefined,
-              }
-            }),
-            syntheseCoherence: synthese.trim() || undefined,
-          },
-      choix,
-    )
+    if (dossier.analyste) ecrireAnalyste(dossier.analyste)
+    onEnregistrer(dossier, choix)
   }
 
   const panneau = p.seuil
@@ -337,9 +417,13 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
         ))}
       </div>
 
-      <div className="grid overflow-hidden rounded-[28px] border border-border bg-white md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
+      <div className={cn('grid overflow-hidden rounded-[28px] border border-border bg-white', p.id !== 'ia' && 'md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]')}>
+        {/* Deux avis côte à côte demandent toute la largeur : le panneau s'efface. */}
         <aside
-          className="relative isolate flex min-h-36 flex-col justify-between gap-3 overflow-hidden p-5 text-white transition-colors duration-500 ease-out sm:p-7 md:min-h-[28rem]"
+          className={cn(
+            'relative isolate flex min-h-36 flex-col justify-between gap-3 overflow-hidden p-5 text-white transition-colors duration-500 ease-out sm:p-7 md:min-h-[28rem]',
+            p.id === 'ia' && 'hidden',
+          )}
           style={{ backgroundColor: teinte }}
         >
           <span className="relative z-10 text-sm font-semibold text-white/80">
@@ -441,6 +525,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   <h1 className="text-2xl font-semibold tracking-tight text-foreground">{QUESTIONS_SEUILS[p.seuil.id]}</h1>
                   <p className="text-sm text-muted-foreground md:hidden">{p.seuil.description}</p>
                 </header>
+                <RappelAvis ligne={lignes.find((l) => l.id === p.seuil.id)} />
                 <div className="grid gap-3 sm:grid-cols-2">
                   <Choix
                     actif={seuils[p.seuil.id].franchi === false}
@@ -462,6 +547,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   value={seuils[p.seuil.id].justification}
                   onChange={(v) => majSeuil(p.seuil.id, { justification: v })}
                   placeholder="Ce que vous voyez dans le contenu qui justifie votre réponse."
+                  aReecrire={raisonAReecrire(p.seuil.id)}
                 />
               </>
             )}
@@ -472,43 +558,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   <h1 className="text-2xl font-semibold tracking-tight text-foreground">{QUESTIONS[p.axe.id].titre}</h1>
                   <p className="text-sm text-muted-foreground">Survolez une position pour lire sa définition et les indices qui l’autorisent, puis choisissez.</p>
                 </header>
-                {/* Le relevé vient AVANT l'échelle, et c'est voulu : on lit ce qui est
-                    observable, puis on choisit. Il ne pose aucune position — « Retenir »
-                    est un geste de l'analyste, et la justification reste exigée ensuite. */}
-                <ReleveAssiste
-                  axe={p.axe}
-                  valeur={axes[p.axe.id]}
-                  pieces={{
-                    titre: contenu.titre,
-                    type: contenu.type,
-                    // Le visuel part avec les pièces quand l'analyste en a déposé un. Seul un
-                    // modèle qui voit l'image le reçoit (Gemini) ; avec un modèle textuel
-                    // (Groq), la fonction serveur l'écarte et ne garde que la DESCRIPTION
-                    // qu'en donne l'analyste. Le relevé affiche lequel des deux cas a eu lieu.
-                    image: visuel,
-                    descriptionVisuel: contenu.description,
-                    texte: contenu.texte ?? contenu.description,
-                    contexte: contenu.contexte,
-                    marque: partenariat.marque?.nom,
-                    createur: partenariat.createur?.nom,
-                  }}
-                  onRetenir={(position, releve) =>
-                    majAxe(p.axe.id, {
-                      position,
-                      indetermine: false,
-                      releveSuivi: true,
-                      relevePropose: position,
-                      releveRaison: releve.raison ?? '',
-                    })
-                  }
-                  onRefuser={(releve) =>
-                    majAxe(p.axe.id, {
-                      releveSuivi: false,
-                      relevePropose: releve.positionProposee ?? null,
-                      releveRaison: releve.raison ?? '',
-                    })
-                  }
-                />
+                <RappelAvis ligne={lignes.find((l) => l.id === p.axe.id)} />
                 <Echelle
                   axe={p.axe}
                   valeur={axes[p.axe.id]}
@@ -519,6 +569,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   value={axes[p.axe.id].justification}
                   onChange={(v) => majAxe(p.axe.id, { justification: v })}
                   placeholder="Ce qui, dans le contenu, motive cette position."
+                  aReecrire={raisonAReecrire(p.axe.id)}
                 />
                 {precisions ? (
                   <div className="flex flex-col gap-4 rounded-2xl bg-[#f4f6f9] p-4">
@@ -543,6 +594,17 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
               </>
             )}
 
+            {p.id === 'ia' && (
+              <ComparaisonIA
+                ia={ia}
+                lignes={lignes}
+                visuel={visuel}
+                onDemander={consulterIA}
+                onGarder={(id) => setIa((e) => ({ ...e, gardees: { ...e.gardees, [id]: true } }))}
+                onModifier={(id) => aller(pages.findIndex((q) => (q.seuil?.id ?? q.axe?.id) === id))}
+              />
+            )}
+
             {p.id === 'fin' && (
               <>
                 <header className="flex flex-col gap-1">
@@ -560,6 +622,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                         <CheckCircle weight="fill" className={valide(q) ? 'size-4 text-primary' : 'size-4 text-border'} />
                         <span className={valide(q) ? 'text-foreground' : 'text-muted-foreground'}>{q.nom}</span>
                         {!valide(q) && <span className="ml-auto text-xs italic text-foreground/70">À compléter</span>}
+                        {q.id === 'ia' && !ia.avis && valide(q) && <span className="ml-auto text-xs italic text-muted-foreground">Non demandé, facultatif</span>}
                       </button>
                     </li>
                   ))}
@@ -595,6 +658,11 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
           {page === 0 ? 'Annuler' : 'Précédent'}
         </Button>
         <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
+          {ia.avis && page < pageIA - 1 && (
+            <Button className="rounded-full" variant="outline" onClick={() => aller(pageIA)} disabled={!pages.slice(0, pageIA).every(valide)}>
+              Revenir à l’avis de l’IA
+            </Button>
+          )}
           {p.id !== 'fin' ? (
             <Button
               size="lg"
@@ -602,7 +670,7 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
               onClick={() => aller(page + 1)}
               disabled={!valide(p)}
             >
-              {pages[page + 1]?.nom ? `Continuer vers ${pages[page + 1].nom.toLowerCase()}` : 'Continuer'}
+              {pages[page + 1]?.nom ? `Continuer vers ${pages[page + 1].suite ?? pages[page + 1].nom.toLowerCase()}` : 'Continuer'}
               <CaretRight />
             </Button>
           ) : reprise ? (
