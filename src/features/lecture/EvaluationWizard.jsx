@@ -481,10 +481,11 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   pieces={{
                     titre: contenu.titre,
                     type: contenu.type,
-                    // Le modèle est textuel : il ne voit pas l'image. Ce qu'il reçoit du
-                    // visuel, c'est la DESCRIPTION qu'en donne l'analyste — celle-là même
-                    // qu'elle a saisie au recueil. La distinction compte : ce n'est pas le
-                    // modèle qui regarde, c'est elle, et il travaille sur son compte rendu.
+                    // Le visuel part avec les pièces quand l'analyste en a déposé un. Seul un
+                    // modèle qui voit l'image le reçoit (Gemini) ; avec un modèle textuel
+                    // (Groq), la fonction serveur l'écarte et ne garde que la DESCRIPTION
+                    // qu'en donne l'analyste. Le relevé affiche lequel des deux cas a eu lieu.
+                    image: visuel,
                     descriptionVisuel: contenu.description,
                     texte: contenu.texte ?? contenu.description,
                     contexte: contenu.contexte,

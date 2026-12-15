@@ -65,7 +65,7 @@ export function ReleveAssiste({ axe, pieces, valeur, onRetenir, onRefuser }) {
         setEtat('indisponible')
         return
       }
-      setReleve(pour)
+      setReleve({ ...pour, modele: d.modele, imageLue: d.imageLue, relais: d.relais })
       setEtat('fait')
     } catch (e) {
       setMotif('Le service de relevé est injoignable.')
@@ -101,7 +101,8 @@ export function ReleveAssiste({ axe, pieces, valeur, onRetenir, onRefuser }) {
         <p className="text-sm text-muted-foreground">
           Le relevé rapporte les indices de la grille présents dans les pièces, et propose une
           position. Il ne la pose pas : vous la retenez ou vous la refusez, et votre
-          justification reste exigée dans les deux cas.
+          justification reste exigée dans les deux cas. Le texte du contenu et son visuel
+          sont alors transmis à un service d’IA externe.
         </p>
       )}
 
@@ -193,6 +194,10 @@ export function ReleveAssiste({ axe, pieces, valeur, onRetenir, onRefuser }) {
           <p className="text-xs text-muted-foreground">
             Le relevé décrit et propose ; il ne décide pas. La position retenue et sa motivation
             restent les vôtres, et la justification demeure obligatoire.
+          </p>
+          <p className="text-xs text-muted-foreground">
+            {releve.imageLue ? 'Texte et visuel lus' : 'Texte seul, visuel non lu'} · {releve.modele}
+            {releve.relais && ` · modèle de relais : ${releve.relais}`}
           </p>
         </div>
       )}
