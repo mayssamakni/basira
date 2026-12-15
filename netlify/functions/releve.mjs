@@ -35,7 +35,27 @@ import { AXES, SEUILS, GRILLE_VERSION } from '../../src/domaine/grille.js'
 // Gemini ne répond pas — l'offre gratuite est souvent saturée. L'interface dit toujours
 // quel modèle a répondu et s'il a vu l'image : un relais n'est jamais silencieux.
 //
-// Les deux délais tiennent ensemble sous les 30 secondes accordées à une fonction.
+// LE BUDGET DE TEMPS, ET POURQUOI IL EST PARTAGÉ.
+//
+// Netlify coupe une fonction synchrone à 10 secondes sur le plan Free. Les deux
+// fournisseurs doivent donc tenir ENSEMBLE sous ce plafond, pas chacun de son côté :
+// additionner deux plafonds fixes de 18 et 10 s garantissait que le relais vers Groq
+// n'aurait jamais lieu en ligne — la fonction était tuée avant.
+//
+// Mesuré, trois essais chacun :
+//   Gemini : 4,5 · 4,8 · 5,1 s   — régulier
+//   Groq   : 3,6 · 4,0 s, et 0,3 s sur limite gratuite atteinte
+//
+// D'où un budget global de 9 s, laissé à partager : le premier fournisseur prend ce
+// dont il a besoin dans la limite de son plafond, le second reçoit ce qui reste. Si
+// Gemini échoue vite — mauvaise clé, quota saturé —, Groq hérite de presque tout le
+// budget. Si Gemini traîne, Groq reçoit peu, mais il n'intervient alors qu'en dernier
+// recours. Dans les deux cas la fonction rend la main avant que Netlify ne la coupe.
+//
+// Sur un plan payant le plafond passe à 26 s : relever BUDGET_TOTAL suffit alors,
+// sans toucher au reste.
+const BUDGET_TOTAL = 9_000
+const MARGE = 600
 function fournisseurs() {
   return [
     process.env.GEMINI_API_KEY && {
@@ -151,8 +171,12 @@ function normaliser(o) {
   }
 }
 
-/** Interroge un fournisseur. Rend `{ releve }`, ou `{ motif, detail }` s'il n'a rien donné. */
-async function interroger(service, contenu, image) {
+/** Interroge un fournisseur. Rend `{ releve }`, ou `{ motif, detail }` s'il n'a rien donné.
+ *  `restant` est ce qui demeure du budget global : le délai retenu est le plus petit
+ *  des deux, et jamais au-delà du plafond propre au fournisseur. */
+async function interroger(service, contenu, image, restant) {
+  const delai = Math.min(service.plafond, Math.max(0, restant - MARGE))
+  if (delai < 800) return { motif: `Plus assez de temps pour interroger ${service.nom}.` }
   const demande = image
     ? `Voici les pièces du contenu à relever. Le visuel est joint : appuie-toi sur ce que tu y vois, et dis dans « releve » ce qui vient de l'image.\n\n${contenu}`
     : `Voici les pièces du contenu à relever. Aucun visuel n'est joint : tu ne disposes que du texte.\n\n${contenu}`
@@ -238,12 +262,15 @@ export default async (requete) => {
   }
 
   const echecs = []
+  // Le départ du budget : tout ce qui suit se partage ces neuf secondes.
+  const debut = Date.now()
   for (const service of services) {
     const vue = service.voitImage ? image : null
     // Un modèle textuel n'a rien à dire d'un contenu qui n'est qu'une image.
     if (!contenu.trim() && !vue) continue
 
-    const { releve, motif, detail } = await interroger(service, contenu, vue)
+    const restant = BUDGET_TOTAL - (Date.now() - debut)
+    const { releve, motif, detail } = await interroger(service, contenu, vue, restant)
     if (releve) {
       return Response.json({
         ...releve,
