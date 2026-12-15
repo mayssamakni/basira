@@ -1,4 +1,5 @@
 import { ArrowLeft, ArrowsClockwise, CaretDown, ListBullets, PencilSimple, Printer } from '../../components/icons.jsx'
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Link, Navigate, useParams } from 'react-router'
 import { AXES, Button, LIBELLES_CLIMAT, Textarea, cadrageAdresse, cn } from '../../legacy/app.js'
@@ -9,7 +10,7 @@ import { useVisuel } from '../../lib/useVisuel.js'
 import { useWorkspace } from '../workspace/WorkspaceLayout.jsx'
 import { SEUILS_RUPTURE, QUESTIONS, TONS, libelles, tonPosition, restitution } from './lecture.js'
 import { BadgeStatut, SourceAvis } from './ComparaisonIA.jsx'
-import { comparer } from './comparaison.js'
+import { axesIA, comparer } from './comparaison.js'
 
 const date = (d) => new Date(d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
@@ -100,6 +101,40 @@ function CarteLigne({ s, index, comparaison }) {
   )
 }
 
+// La figure de l'analyste, et celle du modèle sur demande. Éteinte au départ : la première
+// chose que l'écran montre est la lecture humaine, seule. Sans avis enregistré, rien n'est
+// proposé — l'écran dit plus bas qu'aucun avis n'existe.
+function Figure({ ev }) {
+  const [montrerIA, setMontrerIA] = useState(false)
+  const avis = axesIA(ev)
+  const trace = montrerIA ? avis : undefined
+  return (
+    <div className="grid items-center gap-6 rounded-[28px] border border-border bg-white p-6 sm:p-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
+      <div className="flex flex-col items-center gap-4">
+        <Cartographie axes={ev.axes} axesIA={trace} />
+        {trace && (
+          <ul className="flex flex-wrap justify-center gap-x-5 gap-y-1 text-sm text-foreground">
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="size-3 rounded-full bg-primary" />
+              Analyste
+            </li>
+            <li className="flex items-center gap-2">
+              <span aria-hidden="true" className="size-3 bg-muted-foreground" />
+              IA
+            </li>
+          </ul>
+        )}
+        {avis.length > 0 && (
+          <Button variant="outline" size="sm" className="rounded-full print:hidden" onClick={() => setMontrerIA(!montrerIA)}>
+            {montrerIA ? 'Masquer le tracé de l’IA' : 'Afficher le tracé de l’IA'}
+          </Button>
+        )}
+      </div>
+      <LegendeCartographie axes={ev.axes} axesIA={trace} />
+    </div>
+  )
+}
+
 export function RestitutionPage() {
   const moins = useMoinsDeMouvement()
   const { pid, cid, eid } = useParams()
@@ -182,10 +217,7 @@ export function RestitutionPage() {
       {complet && (
         <motion.section {...entree(1, moins)} className="flex flex-col gap-5">
           <Titre aide="Trois plans, une figure. Elle situe le contenu ; elle ne le juge pas.">La figure</Titre>
-          <div className="grid items-center gap-6 rounded-[28px] border border-border bg-white p-6 sm:p-8 lg:grid-cols-[minmax(0,320px)_minmax(0,1fr)]">
-            <Cartographie axes={ev.axes} />
-            <LegendeCartographie axes={ev.axes} />
-          </div>
+          <Figure key={ev.id} ev={ev} />
         </motion.section>
       )}
 
