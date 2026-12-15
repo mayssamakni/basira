@@ -1,4 +1,5 @@
 import { CaretLeft, CaretRight, CheckCircle, Image, PencilSimple, ShieldCheck, X } from '../../components/icons.jsx'
+import { ReleveAssiste } from './ReleveAssiste.jsx'
 import { AnimatePresence, motion } from 'motion/react'
 import { useState } from 'react'
 import {
@@ -272,6 +273,13 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                 axeId: a.id,
                 position: x.indetermine ? null : x.position,
                 justification: x.justification.trim(),
+                // La trace du relevé assisté. Elle accompagne la décision, elle ne la
+                // remplace pas : on garde ce que le modèle a proposé ET ce que
+                // l'analyste en a fait. Un désaccord est une donnée de recherche.
+                releve:
+                  x.releveSuivi === undefined
+                    ? undefined
+                    : { suivi: x.releveSuivi, positionProposee: x.relevePropose ?? null, raison: x.releveRaison ?? '' },
                 conceptsMobilises: x.conceptsMobilises.length ? x.conceptsMobilises : undefined,
                 climatCollectif: x.climatCollectif.length ? x.climatCollectif : undefined,
               }
@@ -464,6 +472,36 @@ export function EvaluationWizard({ partenariat, contenu, modaliteInitiale, evalu
                   <h1 className="text-2xl font-semibold tracking-tight text-foreground">{QUESTIONS[p.axe.id].titre}</h1>
                   <p className="text-sm text-muted-foreground">Survolez une position pour lire sa définition et les indices qui l’autorisent, puis choisissez.</p>
                 </header>
+                {/* Le relevé vient AVANT l'échelle, et c'est voulu : on lit ce qui est
+                    observable, puis on choisit. Il ne pose aucune position — « Retenir »
+                    est un geste de l'analyste, et la justification reste exigée ensuite. */}
+                <ReleveAssiste
+                  axe={p.axe}
+                  valeur={axes[p.axe.id]}
+                  pieces={{
+                    titre: contenu.titre,
+                    texte: contenu.texte ?? contenu.description,
+                    contexte: contenu.contexte,
+                    marque: partenariat.marque?.nom,
+                    createur: partenariat.createur?.nom,
+                  }}
+                  onRetenir={(position, releve) =>
+                    majAxe(p.axe.id, {
+                      position,
+                      indetermine: false,
+                      releveSuivi: true,
+                      relevePropose: position,
+                      releveRaison: releve.raison ?? '',
+                    })
+                  }
+                  onRefuser={(releve) =>
+                    majAxe(p.axe.id, {
+                      releveSuivi: false,
+                      relevePropose: releve.positionProposee ?? null,
+                      releveRaison: releve.raison ?? '',
+                    })
+                  }
+                />
                 <Echelle
                   axe={p.axe}
                   valeur={axes[p.axe.id]}
