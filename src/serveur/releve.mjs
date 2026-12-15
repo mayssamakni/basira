@@ -46,16 +46,27 @@ import { AXES, SEUILS, GRILLE_VERSION } from '../domaine/grille.js'
 //   Gemini : 4,5 · 4,8 · 5,1 s   — régulier
 //   Groq   : 3,6 · 4,0 s, et 0,3 s sur limite gratuite atteinte
 //
-// D'où un budget global de 9 s, laissé à partager : le premier fournisseur prend ce
-// dont il a besoin dans la limite de son plafond, le second reçoit ce qui reste. Si
-// Gemini échoue vite — mauvaise clé, quota saturé —, Groq hérite de presque tout le
-// budget. Si Gemini traîne, Groq reçoit peu, mais il n'intervient alors qu'en dernier
-// recours. Dans les deux cas la fonction rend la main avant que Netlify ne la coupe.
+// PREMIÈRE VERSION, ET POURQUOI ELLE A ÉCHOUÉ. Les deux fournisseurs étaient
+// interrogés l'un APRÈS l'autre, en se partageant le budget. Mesuré en production :
+// CINQ ÉCHECS SUR HUIT, toujours le même motif — « Gemini met trop de temps, Groq met
+// trop de temps ». Depuis les serveurs de Netlify, Gemini dépasse souvent ses 5,5 s ;
+// il se fait couper, et il ne reste plus que 2,9 s à Groq, qui en demande 4. Le
+// second mourait de la lenteur du premier. En local le défaut ne se voyait pas : les
+// appels y sont plus rapides et Gemini aboutissait presque toujours.
+//
+// D'OÙ LE RENFORT. Gemini part seul — il lit l'image, on le préfère. S'il n'a pas
+// répondu au bout de 2,5 s, Groq est lancé EN PARALLÈLE, sans attendre que Gemini
+// échoue. La première réponse valable l'emporte, et les deux disposent de presque
+// tout le budget au lieu de se le disputer. Un appel de plus n'est fait que dans les
+// cas lents, et les deux offres sont gratuites.
 //
 // Sur un plan payant le plafond passe à 26 s : relever BUDGET_TOTAL suffit alors,
 // sans toucher au reste.
 const BUDGET_TOTAL = 9_000
 const MARGE = 600
+// Au bout de ce délai sans réponse de Gemini, Groq est lancé EN RENFORT — pas en
+// remplacement. Voir le commentaire de `premierQuiRepond`.
+const RENFORT_APRES = 2_500
 function fournisseurs() {
   return [
     process.env.GEMINI_API_KEY && {
@@ -64,7 +75,7 @@ function fournisseurs() {
       cle: process.env.GEMINI_API_KEY,
       modele: process.env.GEMINI_MODELE || 'gemini-4-hydrogen',
       voitImage: true,
-      plafond: 5_500,
+      plafond: 8_000,
       // Gemini 4 ignore la température ; c'est l'effort de raisonnement qui se règle.
       reglages: { reasoning_effort: 'medium' },
     },
@@ -74,7 +85,7 @@ function fournisseurs() {
       cle: process.env.GROQ_API_KEY,
       modele: process.env.GROQ_MODELE || 'openai/gpt-oss-120b',
       voitImage: false,
-      plafond: 5_000,
+      plafond: 5_500,
       // Température basse : on veut un relevé aussi stable que possible, pas une
       // variation d'écriture.
       reglages: { temperature: 0.2 },
@@ -261,26 +272,48 @@ export async function releve(requete) {
     return Response.json({ erreur: 'Aucune pièce à relever' }, { status: 400 })
   }
 
-  const echecs = []
-  // Le départ du budget : tout ce qui suit se partage ces neuf secondes.
+  // ── Le renfort ────────────────────────────────────────────────────────
+  // On lance le préféré, puis le second s'il tarde. La première réponse valable
+  // gagne ; si les deux échouent, on rend les deux motifs.
   const debut = Date.now()
-  for (const service of services) {
-    const vue = service.voitImage ? image : null
-    // Un modèle textuel n'a rien à dire d'un contenu qui n'est qu'une image.
-    if (!contenu.trim() && !vue) continue
+  const utiles = services.filter((s) => s.voitImage ? true : Boolean(contenu.trim()))
+  if (utiles.length === 0) {
+    return Response.json({ indisponible: true, motif: 'Aucune pièce exploitable.' }, { status: 400 })
+  }
 
-    const restant = BUDGET_TOTAL - (Date.now() - debut)
-    const { releve, motif, detail } = await interroger(service, contenu, vue, restant)
-    if (releve) {
-      return Response.json({
-        ...releve,
-        versionGrille: GRILLE_VERSION,
-        modele: service.modele,
-        imageLue: Boolean(vue),
-        relais: echecs[0]?.motif,
-      })
-    }
-    echecs.push({ motif, detail })
+  const restant = () => BUDGET_TOTAL - (Date.now() - debut)
+  const echecs = []
+  const tentatives = []
+
+  const lancer = (service) =>
+    interroger(service, contenu, service.voitImage ? image : null, restant()).then((r) => {
+      if (r.releve) return { ...r, service }
+      echecs.push({ nom: service.nom, motif: r.motif, detail: r.detail })
+      throw new Error(r.motif)
+    })
+
+  tentatives.push(lancer(utiles[0]))
+  if (utiles[1]) {
+    tentatives.push(
+      new Promise((resolve, reject) => {
+        const minuteur = setTimeout(() => lancer(utiles[1]).then(resolve, reject), RENFORT_APRES)
+        // Si le préféré répond avant, le renfort ne part jamais.
+        tentatives[0].then(() => clearTimeout(minuteur)).catch(() => {})
+      }),
+    )
+  }
+
+  try {
+    const gagnant = await Promise.any(tentatives)
+    return Response.json({
+      ...gagnant.releve,
+      versionGrille: GRILLE_VERSION,
+      modele: gagnant.service.modele,
+      imageLue: Boolean(gagnant.service.voitImage && image),
+      relais: echecs.length ? echecs.map((e) => e.motif).join(' ') : undefined,
+    })
+  } catch {
+    // Promise.any n'a rien eu : tout le monde a échoué.
   }
 
   return Response.json(
