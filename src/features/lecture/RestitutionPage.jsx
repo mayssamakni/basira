@@ -125,7 +125,15 @@ function Figure({ ev }) {
           </ul>
         )}
         {avis.length > 0 && (
-          <Button variant="outline" size="sm" className="rounded-full print:hidden" onClick={() => setMontrerIA(!montrerIA)}>
+          <Button
+            variant="outline"
+            size="sm"
+            /* `size="sm"` donne 36 px de haut : sous le minimum tactile de 44 px, mesuré
+               sur un écran de 375 px. La hauteur est forcée ici plutôt que dans le
+               composant, pour ne pas déplacer toutes les autres touches de l'instrument. */
+            className="min-h-11 rounded-full print:hidden"
+            onClick={() => setMontrerIA(!montrerIA)}
+          >
             {montrerIA ? 'Masquer le tracé de l’IA' : 'Afficher le tracé de l’IA'}
           </Button>
         )}
