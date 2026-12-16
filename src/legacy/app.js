@@ -447,6 +447,21 @@ function usePartenariats() {
       },
       [e, a],
     ),
+    // Modifier un contenu déjà déposé — employé par la description écrite par le
+    // modèle au recueil. On ne remplace que les champs fournis : le reste du contenu,
+    // et surtout son identifiant, ne bouge pas, sans quoi les lectures déjà faites
+    // perdraient leur rattachement.
+    modifierContenu: (0, import_react.useCallback)(
+      (t, n, r) => {
+        let i = e.map((e) =>
+          e.id === t
+            ? { ...e, contenus: e.contenus.map((c) => (c.id === n ? { ...c, ...r, id: c.id } : c)) }
+            : e,
+        );
+        a(i);
+      },
+      [e, a],
+    ),
     supprimerContenu: (0, import_react.useCallback)(
       (t, n) => {
         let i = e.map((e) =>

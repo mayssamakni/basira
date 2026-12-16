@@ -126,6 +126,7 @@ export function RecueilPage() {
             partenariat={p}
             lectures={lectures}
             onAjouterContenu={(c) => api.ajouterContenu(p.id, c)}
+            onModifierContenu={(cid, champs) => api.modifierContenu(p.id, cid, champs)}
             onRetirerContenu={(cid) => {
               api.supprimerContenu(p.id, cid)
               evals.supprimerEvaluationsPourContenu(cid)

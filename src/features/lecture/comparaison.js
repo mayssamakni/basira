@@ -118,3 +118,28 @@ export async function demanderAvis(pieces) {
     return { motif: 'Le service est injoignable.' }
   }
 }
+
+/**
+ * Demande au modèle de DÉCRIRE une pièce, sans la situer sur la grille.
+ *
+ * Appelée depuis le recueil, avant toute évaluation. C'est le travail long —
+ * regarder et écrire ce qu'on voit — que la machine prend en charge. Le travail
+ * court, décider, reste entier à l'analyste : cette fonction ne renvoie jamais de
+ * position, et le modèle a consigne de ne rien qualifier.
+ */
+export async function demanderDescription(pieces) {
+  try {
+    const r = await fetch('/api/releve', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ...pieces, mode: 'description' }),
+      signal: AbortSignal.timeout(40_000),
+    })
+    const d = await r.json()
+    if (!r.ok || d.indisponible) return { motif: d.motif ?? `Le service a répondu ${r.status}.` }
+    if (!d.description) return { motif: 'Le modèle n’a rien décrit.' }
+    return { description: d.description, modele: d.modele, imageLue: Boolean(d.imageLue) }
+  } catch {
+    return { motif: 'Le service est injoignable.' }
+  }
+}

@@ -114,6 +114,31 @@ function grilleEnTexte() {
   return `SEUILS DE RECEVABILITÉ\n\n${seuils}\n\n───\n\nAXES\n\n${axes}`
 }
 
+// ── LE MODE DESCRIPTION ────────────────────────────────────────────────────
+// Appelé depuis le recueil, avant toute évaluation. Le modèle REGARDE le visuel et
+// écrit ce qu'il voit — rien d'autre. Il ne qualifie pas, il ne situe sur aucun axe,
+// il ne mentionne pas la grille : à ce stade, l'analyste n'a encore rien décidé et
+// une interprétation précoce l'orienterait.
+//
+// C'est le travail long que la machine prend en charge : regarder, relever, décrire.
+// Le travail court — décider — reste entier à l'analyste.
+const CONSIGNE_DESCRIPTION = `Tu assistes une analyste qui prépare un dossier sur une publication d'influence.
+
+Décris ce que montre la pièce fournie, en français, en trois à six phrases.
+
+Dis ce qui est OBSERVABLE, et seulement cela :
+— ce qu'on voit : cadrage, décor, personnes, objets, texte incrusté, logos, mentions ;
+— ce qui est dit ou écrit, rapporté sans le reformuler ;
+— la façon dont la marque apparaît, si elle apparaît : citée, montrée, portée, mentionnée ;
+— ce qui signale un partenariat, s'il y en a : mention, hashtag, encart.
+
+Interdits absolus :
+— ne qualifie RIEN. Pas de « habile », « agressif », « authentique », « excessif ».
+— ne situe la pièce sur aucune échelle, ne propose aucune position, ne juge pas.
+— n'invente rien. Ce que tu ne vois pas, tu ne l'écris pas ; si la pièce est illisible, dis-le.
+
+Réponds UNIQUEMENT par un objet JSON : { "description": "…", "manques": ["…"] }`
+
 const CONSIGNE = `Tu assistes une analyste qui applique la grille Baṣīra, issue d'une recherche doctorale sur la médiation publicitaire d'influence.
 
 TON RÔLE EST DESCRIPTIF ET CONSULTATIF. Tu ne décides rien. L'analyste tranche, et elle seule.
@@ -185,11 +210,11 @@ function normaliser(o) {
 /** Interroge un fournisseur. Rend `{ releve }`, ou `{ motif, detail }` s'il n'a rien donné.
  *  `restant` est ce qui demeure du budget global : le délai retenu est le plus petit
  *  des deux, et jamais au-delà du plafond propre au fournisseur. */
-async function interroger(service, contenu, image, restant) {
+async function interroger(service, contenu, image, restant, modeDescription = false) {
   const delai = Math.min(service.plafond, Math.max(0, restant - MARGE))
   if (delai < 800) return { motif: `Plus assez de temps pour interroger ${service.nom}.` }
   const demande = image
-    ? `Voici les pièces du contenu à relever. Le visuel est joint : appuie-toi sur ce que tu y vois, et dis dans « releve » ce qui vient de l'image.\n\n${contenu}`
+    ? `Voici les pièces du contenu${modeDescription ? ' à décrire' : ' à relever'}. Le visuel est joint : appuie-toi sur ce que tu y vois, et dis dans « releve » ce qui vient de l'image.\n\n${contenu}`
     : `Voici les pièces du contenu à relever. Aucun visuel n'est joint : tu ne disposes que du texte.\n\n${contenu}`
 
   try {
@@ -202,7 +227,12 @@ async function interroger(service, contenu, image, restant) {
         ...service.reglages,
         response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: `${CONSIGNE}\n\n───\n\nLA GRILLE (version ${GRILLE_VERSION})\n\n${grilleEnTexte()}` },
+          {
+            role: 'system',
+            content: modeDescription
+              ? CONSIGNE_DESCRIPTION
+              : `${CONSIGNE}\n\n───\n\nLA GRILLE (version ${GRILLE_VERSION})\n\n${grilleEnTexte()}`,
+          },
           {
             role: 'user',
             content: image
@@ -221,7 +251,14 @@ async function interroger(service, contenu, image, restant) {
     }
 
     const brut = await reponse.json()
-    const releve = normaliser(nettoyer(JSON.parse(brut.choices?.[0]?.message?.content ?? '')))
+    const brutJson = nettoyer(JSON.parse(brut.choices?.[0]?.message?.content ?? ''))
+    // En mode description il n'y a ni axes ni seuils : juste un texte à rendre.
+    if (modeDescription) {
+      const description = String(brutJson.description ?? '').trim()
+      if (!description) return { motif: `Réponse de ${service.nom} vide.` }
+      return { releve: { description, manques: Array.isArray(brutJson.manques) ? brutJson.manques : [] } }
+    }
+    const releve = normaliser(brutJson)
     if (releve.axes.length === 0) return { motif: `Réponse de ${service.nom} incomplète.` }
     return { releve }
   } catch (e) {
@@ -252,6 +289,9 @@ export async function releve(requete) {
   } catch {
     return Response.json({ erreur: 'Corps de requête illisible' }, { status: 400 })
   }
+
+  // Le mode « description » court-circuite la grille : on ne relève rien, on décrit.
+  const modeDescription = pieces.mode === 'description'
 
   const contenu = [
     pieces.titre && `Titre : ${pieces.titre}`,
@@ -286,7 +326,7 @@ export async function releve(requete) {
   const tentatives = []
 
   const lancer = (service) =>
-    interroger(service, contenu, service.voitImage ? image : null, restant()).then((r) => {
+    interroger(service, contenu, service.voitImage ? image : null, restant(), modeDescription).then((r) => {
       if (r.releve) return { ...r, service }
       echecs.push({ nom: service.nom, motif: r.motif, detail: r.detail })
       throw new Error(r.motif)

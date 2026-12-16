@@ -8,6 +8,7 @@ import { Tuile3D } from '../../components/brand/Tuile3D.jsx'
 import { TONS, TYPES, imageContenu, restitution } from '../lecture/lecture.js'
 import { useVisuel } from '../../lib/useVisuel.js'
 import { enregistrerVisuel, supprimerVisuel } from '../../lib/visuels.js'
+import { demanderDescription } from '../lecture/comparaison.js'
 
 const pluriel = (n, un, plusieurs) => `${n} ${n > 1 ? plusieurs : un}`
 const initiales = (nom) => nom.replace(/\(.*?\)/g, '').trim().split(/\s+/).slice(0, 2).map((m) => m[0]).join('').toUpperCase()
@@ -30,13 +31,14 @@ function Confirmation({ texte, onOui, onNon }) {
   )
 }
 
-function CarteContenu({ base, p, c, ls, index, onRetirer }) {
+function CarteContenu({ base, p, c, ls, index, onRetirer, onModifier }) {
   const [retrait, setRetrait] = useState(false)
   // Le visuel du contenu : c'est lui qu'on analysera, il doit pouvoir être déposé ici.
   const moins = useMoinsDeMouvement()
   const visuel = useVisuel(c.id)
   const champVisuel = useRef(null)
   const [erreurVisuel, setErreurVisuel] = useState(null)
+  const [decrire, setDecrire] = useState('repos')
   const derniere = ls[ls.length - 1]
   const v = derniere && restitution(derniere)
   const type = TYPES[c.type] ?? TYPES.texte
@@ -117,6 +119,43 @@ function CarteContenu({ base, p, c, ls, index, onRetirer }) {
           />
         </div>
         {erreurVisuel && <p className="text-sm italic text-foreground">{erreurVisuel}</p>}
+
+        {/* ── DÉCRIRE À LA PLACE DE L'ANALYSTE ──────────────────────────────
+            Le travail long, c'est de regarder la pièce et d'écrire ce qu'on y voit.
+            Le modèle le prend en charge : il DÉCRIT, il ne qualifie rien, il ne situe
+            sur aucun axe. À ce stade l'analyste n'a encore rien décidé, et une
+            interprétation précoce l'orienterait.
+        
+            La description obtenue est posée dans le champ et reste modifiable : elle
+            devient celle de l'analyste, qui la relit et la corrige. */}
+        {(visuel || c.titre) && (
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              disabled={decrire === 'encours'}
+              onClick={async () => {
+                setDecrire('encours')
+                setErreurVisuel(null)
+                const r = await demanderDescription({
+                  titre: c.titre, type: c.type, texte: c.description, image: visuel,
+                })
+                if (r.description) {
+                  onModifier?.(c.id, { description: r.description })
+                  setDecrire('fait')
+                } else {
+                  setErreurVisuel(r.motif ?? 'La description n’a pas pu être obtenue.')
+                  setDecrire('repos')
+                }
+              }}
+              className="inline-flex min-h-11 w-fit items-center gap-2 rounded-full border border-border px-3 text-sm font-medium text-primary transition-colors duration-300 hover:border-primary disabled:opacity-60"
+            >
+              {decrire === 'encours' ? 'Lecture en cours…' : visuel ? 'Décrire ce visuel avec l’IA' : 'Décrire ce contenu avec l’IA'}
+            </button>
+            {decrire === 'fait' && (
+              <p className="text-xs text-muted-foreground">Description écrite par l’IA. Relisez-la et corrigez-la : elle devient la vôtre.</p>
+            )}
+          </div>
+        )}
         {retrait ? (
           <div className="mt-auto pt-2">
             <Confirmation
@@ -159,7 +198,7 @@ function CarteContenu({ base, p, c, ls, index, onRetirer }) {
   )
 }
 
-export function PartenariatItem({ base, partenariat: p, lectures, onAjouterContenu, onRetirerContenu, onRetirer }) {
+export function PartenariatItem({ base, partenariat: p, lectures, onAjouterContenu, onModifierContenu, onRetirerContenu, onRetirer }) {
   const [ajout, setAjout] = useState(false)
   const [retrait, setRetrait] = useState(false)
   const total = p.contenus.reduce((n, c) => n + (lectures[c.id]?.length ?? 0), 0)
@@ -231,7 +270,7 @@ export function PartenariatItem({ base, partenariat: p, lectures, onAjouterConte
 
       <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {p.contenus.map((c, i) => (
-          <CarteContenu key={c.id} base={base} p={p} c={c} ls={lectures[c.id] ?? []} index={i} onRetirer={() => onRetirerContenu(c.id)} />
+          <CarteContenu key={c.id} base={base} p={p} c={c} ls={lectures[c.id] ?? []} index={i} onRetirer={() => onRetirerContenu(c.id)} onModifier={onModifierContenu} />
         ))}
         {!ajout && (
           <li>
