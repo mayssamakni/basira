@@ -1,6 +1,6 @@
 # Baṣīra — état du prototype
 
-**Dernière vérification : 16 décembre 2026.** Tout ce qui suit a été mesuré sur le
+**Dernière vérification : 17 décembre 2026.** Tout ce qui suit a été mesuré sur le
 prototype, en local et en ligne. Les chiffres viennent du code et du navigateur,
 jamais d'une estimation. Quand une chose n'a pas pu être vérifiée, c'est écrit.
 
@@ -269,8 +269,16 @@ grandeur que cet écran laisse lire.**
 
 ### Ce qu'elle fait, et ce qu'elle ne fait pas
 
-Le modèle reçoit les pièces — **la description du visuel que l'analyste en donne**, le
-texte, le contexte du partenariat — et les relève à travers la grille. Pour chaque axe il
+**Au recueil, le modèle décrit la pièce à la place de l'analyste.** Un bouton
+« Décrire ce visuel avec l'IA » : il regarde et écrit ce qu'il voit — cadrage, décor,
+texte incrusté, mentions de partenariat — sans rien qualifier, sans situer sur aucun
+axe, sans mentionner la grille. À ce stade l'analyste n'a rien décidé, et une
+interprétation précoce l'orienterait. La description obtenue reste modifiable : elle
+devient la sienne. Mesuré : **4 à 5 s**.
+
+**À l'évaluation**, le modèle reçoit les pièces — le visuel déposé quand il y en a un,
+sinon la description qu'en donne l'analyste, le texte, le contexte — et les relève à
+travers la grille. Pour chaque axe il
 rapporte les indices vus et absents, puis **propose** une position avec sa raison.
 
 **Il ne décide rien.** Tenu par la mécanique, pas par une promesse :
