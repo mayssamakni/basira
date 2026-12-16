@@ -21,6 +21,12 @@ import { QUESTIONS, etat } from './lecture.js'
 //   — un axe impossible à trancher n'est pas une position intermédiaire. Son sommet est
 //     évidé et le trait se brise : la légende dit que sa distance au centre ne veut rien
 //     dire. C'est une issue à part entière, pas un demi-verdict.
+//
+// LE TRACÉ DU MODÈLE (`axesIA`, facultatif). Il se pose sous la figure de l'analyste et ne
+// la modifie jamais. Il se reconnaît à sa forme — des sommets carrés — autant qu'à son
+// gris : la teinte dit qui a répondu, jamais ce que vaut la réponse. L'orangé est exclu,
+// il est réservé au seuil franchi. Les mêmes interdits valent pour lui : ni aire, ni
+// chiffre, ni mesure de l'écart entre les deux tracés.
 
 const ANGLES = [-90, 30, 150]
 
@@ -55,16 +61,17 @@ const point = (cx, cy, angleDeg, rayon) => {
 const rayonDepuisPosition = (position, rayonMax) =>
   position === null || position === undefined ? rayonMax / 2 : (position / 4) * rayonMax
 
-export function Cartographie({ axes, compact = false, className }) {
+export function Cartographie({ axes, axesIA, compact = false, className }) {
   const f = compact ? FORMATS.compact : FORMATS.grand
   const { cx, cy } = f
 
-  const sommets = ANGLES.map((angle, i) => {
-    const axe = AXES[i]
-    const x = axes?.find((a) => a.axeId === axe.id)
-    const position = x?.position ?? null
-    return { angle, axe, position, ...point(cx, cy, angle, rayonDepuisPosition(position, f.rayon)) }
-  })
+  const placer = (liste) => (axe, i) => {
+    const position = liste?.find((a) => a.axeId === axe.id)?.position ?? null
+    return { angle: ANGLES[i], axe, position, ...point(cx, cy, ANGLES[i], rayonDepuisPosition(position, f.rayon)) }
+  }
+  const sommets = AXES.map(placer(axes))
+  // Un axe sans avis n'a pas de sommet : le tracé ne joint que ce que le modèle a répondu.
+  const sommetsIA = AXES.map(placer(axesIA)).filter((s) => axesIA?.some((a) => a.axeId === s.axe.id))
 
   const indetermine = sommets.some((s) => s.position === null)
 
@@ -72,7 +79,9 @@ export function Cartographie({ axes, compact = false, className }) {
   // dans l'ordre des axes. Aucun chiffre, là non plus.
   const description = `Cartographie de la cohérence. ${sommets
     .map((s) => etat(s.axe.id, s.position))
-    .join('. ')}. Le centre marque le respect, l’extérieur l’exploitation.`
+    .join('. ')}. Le centre marque le respect, l’extérieur l’exploitation.${
+    sommetsIA.length ? ` Tracé de l’IA : ${sommetsIA.map((s) => etat(s.axe.id, s.position)).join('. ')}.` : ''
+  }`
 
   return (
     <svg
@@ -95,6 +104,29 @@ export function Cartographie({ axes, compact = false, className }) {
           </g>
         )
       })}
+
+      {sommetsIA.length > 0 && (
+        <g data-trace="ia">
+          <polygon
+            points={sommetsIA.map((s) => `${s.x},${s.y}`).join(' ')}
+            className="fill-none stroke-muted-foreground"
+            strokeWidth={f.trait}
+            strokeLinejoin="round"
+            strokeDasharray={sommetsIA.some((s) => s.position === null) ? '5 4' : undefined}
+          />
+          {sommetsIA.map((s) => (
+            <rect
+              key={`ia-${s.axe.id}`}
+              x={s.x - f.sommet - 1}
+              y={s.y - f.sommet - 1}
+              width={2 * f.sommet + 2}
+              height={2 * f.sommet + 2}
+              className={s.position === null ? 'fill-white stroke-muted-foreground' : 'fill-muted-foreground'}
+              strokeWidth={s.position === null ? f.trait : undefined}
+            />
+          ))}
+        </g>
+      )}
 
       {/* Le trait qui joint les trois sommets. Il se brise dès qu'un axe est
           indéterminable : la figure n'est alors pas close, parce qu'il manque une
@@ -155,11 +187,8 @@ export function Cartographie({ axes, compact = false, className }) {
 
 // La légende de la figure. Elle dit la règle de lecture — centre, extérieur — et refuse
 // explicitement la lecture en aire, qui ferait de la cartographie une note déguisée.
-export function LegendeCartographie({ axes }) {
-  const indetermine = AXES.some((a) => {
-    const x = axes?.find((e) => e.axeId === a.id)
-    return x && (x.position === null || x.position === undefined)
-  })
+export function LegendeCartographie({ axes, axesIA }) {
+  const indetermine = [...(axes ?? []), ...(axesIA ?? [])].some((x) => x.position === null || x.position === undefined)
   return (
     <div className="flex flex-col gap-1.5 text-sm text-muted-foreground">
       <p>
@@ -174,6 +203,15 @@ export function LegendeCartographie({ axes }) {
         <p>
           Le sommet évidé marque un axe <span className="font-semibold text-foreground">impossible à trancher</span>. Sa distance au
           centre ne veut rien dire : c’est une issue à part entière, et le trait se brise pour le dire.
+        </p>
+      )}
+      {axesIA?.length > 0 && (
+        <p>
+          <span className="font-semibold text-foreground">Le tracé gris est l’avis de l’IA.</span> Il se superpose à la figure de
+          l’analyste sans la changer.
+          {axesIA.length < AXES.length && ' Un axe sans avis n’y figure pas.'}
+          {axesIA.filter((a) => a.position === 0).length > 1 &&
+            ' Plusieurs de ses positions sont au centre : le tracé se réduit alors à un trait, ou à un point.'}
         </p>
       )}
     </div>

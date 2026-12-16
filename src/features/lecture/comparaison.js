@@ -79,6 +79,18 @@ export function comparer(evaluation) {
 }
 
 /**
+ * Les positions proposées par le modèle, au format attendu par la cartographie. Un axe
+ * qu'il a omis n'y figure pas : on ne trace pas un avis qui n'a pas été donné.
+ */
+export function axesIA(evaluation) {
+  return AXES.flatMap((a) => {
+    const avis =
+      evaluation.avisIA?.axes?.find((e) => e.axeId === a.id) ?? ancienAvis(evaluation.axes?.find((e) => e.axeId === a.id)?.releve)
+    return avis && avis.positionProposee !== undefined ? [{ axeId: a.id, position: avis.positionProposee }] : []
+  })
+}
+
+/**
  * Demande l'avis du modèle. Rend `{ avis }`, ou `{ motif }` si le service n'a rien donné.
  * `pieces` ne contient que le contenu à lire, jamais les réponses de l'analyste.
  */
